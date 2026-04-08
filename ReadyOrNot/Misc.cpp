@@ -146,32 +146,6 @@ void Cheats::RemoveRecoil()
 	Character->RecoilSpeed = 0.0f;
 }
 
-void Cheats::ArrestAll(ETeam Team)
-{
-	if (!GVars.Level) return;
-	ULevel* Level = GVars.Level;
-	if (Level) {
-		ActorsCopy = Level->Actors; // snapshot to prevent mid-iteration changes causing crashes
-		if (!ActorsCopy || ActorsCopy.Num() == 0) return;
-
-		for (AActor* Actor : ActorsCopy)
-		{
-			if (!Actor || !Utils::IsValidActor(Actor)) continue;
-
-			if (Team == ETeam::TEAM_CIVILIAN && Actor->IsA(ACivilianCharacter::StaticClass()) || Team == ETeam::TEAM_SUSPECT && Actor->IsA(ASuspectCharacter::StaticClass()) || Team == ETeam::TEAM_SWAT && Actor->IsA(ASWATCharacter::StaticClass()))
-			{
-				AReadyOrNotCharacter* Char = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-				if (!Char) continue;
-				if (!Char->VTable) continue;
-				if (Char->IsArrested()) continue; // Can't re-arrest already arrested civilians or it will crash
-				Char->Arrest(nullptr);
-				Char->ArrestComplete(nullptr, nullptr);
-				Char->Server_ReportToTOC(Char, false, false);
-			}
-		}
-	}
-}
-
 void Cheats::KillAll(ETeam Team)
 {
 	if (!GVars.Level) return;
@@ -274,8 +248,6 @@ void Cheats::AutoWin()
 
 	AReadyOrNotGameState* GameState = GVars.GameState;
 
-	ArrestAll(ETeam::TEAM_CIVILIAN);
-	ArrestAll(ETeam::TEAM_SUSPECT);
 	GetAllEvidence();
 
 	for (AEvidenceActor* Evidence : GameState->AllEvidenceActors)

@@ -261,11 +261,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 				ImGui::SameLine();*/
 
-				/*if (ImGui::Button("Arrest All Suspects"))
-					Cheats::ArrestAll(ETeam::TEAM_SUSPECT);
-				HostOnlyTooltip();
-
-				if (ImGui::Button("Kill All Civilians"))
+				/*if (ImGui::Button("Kill All Civilians"))
 					Cheats::KillAll(ETeam::TEAM_CIVILIAN);
 
 				ImGui::SameLine();*/
@@ -275,10 +271,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				HostOnlyTooltip();
 
 				ImGui::SameLine();*/
-
-				/*if (ImGui::Button("Arrest All Civilians"))
-					Cheats::ArrestAll(ETeam::TEAM_CIVILIAN);
-				HostOnlyTooltip();*/
 
 				/*if (ImGui::Button("Collect All Evidence"))
 					Cheats::GetAllEvidence();*/
