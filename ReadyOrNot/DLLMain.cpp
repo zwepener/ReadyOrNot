@@ -245,9 +245,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				if (ImGui::Button("Add Penetration"))
 					Cheats::PenetrateWalls();
 
-				/*if (ImGui::Button("Insta Kill"))
-					Cheats::InstaKill();*/
-
 				/*if (ImGui::Button("Increase Fire Rate"))
 					Cheats::SetFireRate(0.01f);*/
 

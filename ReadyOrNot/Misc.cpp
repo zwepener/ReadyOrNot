@@ -59,26 +59,6 @@ void Cheats::PenetrateWalls()
 	Gun->PenetrationDistance = 10000; // Move this
 }
 
-void Cheats::InstaKill()
-{
-	if (!GVars.ReadyOrNotChar)
-	{
-		Utils::Error("Character Invalid: InstaKill ; Misc.cpp");
-		return;
-	}
-	if (!GVars.ReadyOrNotChar->GetEquippedWeapon())
-	{
-		Utils::Error("Weapon Invalid: InstaKill ; Misc.cpp");
-		return;
-	}
-
-	auto* Character = reinterpret_cast<APlayerCharacter*>(GVars.ReadyOrNotChar);
-	auto* Gun = Character->GetEquippedWeapon();
-	Gun->CurrentAmmoType.DismembermentDamage = 100000;
-	Gun->CurrentAmmoType.Damage = 10000;
-	Gun->CurrentAmmoType.DurabilityDamage = 10000;
-}
-
 void Cheats::SetFireRate(float FireRateMult)
 {
 	if (!GVars.ReadyOrNotChar)
