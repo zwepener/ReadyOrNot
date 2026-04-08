@@ -17,9 +17,6 @@
     <Filter Include="ImGui">
       <UniqueIdentifier>{9ea1bd67-d685-4f19-ae69-5f0f4a0e74d1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="MinHook">
-      <UniqueIdentifier>{ab471159-9bc4-400b-abfa-3862252abacb}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\Hooks">
       <UniqueIdentifier>{2e692223-bab2-41b2-97c4-c25f4b14b4bf}</UniqueIdentifier>
     </Filter>
@@ -27,18 +24,6 @@
   <ItemGroup>
     <ClCompile Include="DLLMain.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\Basic.cpp">
-      <Filter>SDK</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\CoreUObject_functions.cpp">
-      <Filter>SDK</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\Engine_functions.cpp">
-      <Filter>SDK</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\ReadyOrNot_functions.cpp">
-      <Filter>SDK</Filter>
     </ClCompile>
     <ClCompile Include="Utils.cpp">
       <Filter>Source Files\Utils</Filter>
@@ -76,35 +61,29 @@
     <ClCompile Include="ImGui\misc\cpp\imgui_stdlib.cpp">
       <Filter>ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="SilentAim.cpp">
-      <Filter>Source Files\Cheats</Filter>
-    </ClCompile>
     <ClCompile Include="Init.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="minhook\src\hde\hde32.c">
-      <Filter>MinHook</Filter>
-    </ClCompile>
-    <ClCompile Include="minhook\src\hde\hde64.c">
-      <Filter>MinHook</Filter>
-    </ClCompile>
-    <ClCompile Include="minhook\src\buffer.c">
-      <Filter>MinHook</Filter>
-    </ClCompile>
-    <ClCompile Include="minhook\src\hook.c">
-      <Filter>MinHook</Filter>
-    </ClCompile>
-    <ClCompile Include="minhook\src\trampoline.c">
-      <Filter>MinHook</Filter>
     </ClCompile>
     <ClCompile Include="ProcessEventHook.cpp">
       <Filter>Source Files\Hooks</Filter>
     </ClCompile>
+    <ClCompile Include="..\GameSDK\SDK\Basic.cpp">
+      <Filter>SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="..\GameSDK\SDK\CoreUObject_functions.cpp">
+      <Filter>SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="..\GameSDK\SDK\Engine_functions.cpp">
+      <Filter>SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="..\GameSDK\SDK\ReadyOrNot_functions.cpp">
+      <Filter>SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="OfficialScore.cpp">
+      <Filter>Source Files\Cheats</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="SDK\Engine_classes.hpp">
-      <Filter>SDK</Filter>
-    </ClInclude>
     <ClInclude Include="Utils.h">
       <Filter>Source Files\Utils</Filter>
     </ClInclude>
@@ -113,6 +92,9 @@
     </ClInclude>
     <ClInclude Include="Engine.h">
       <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="OfficialScore.hpp">
+      <Filter>Source Files\Cheats</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
