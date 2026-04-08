@@ -250,24 +250,12 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 			if (ImGui::BeginTabItem("World"))
 			{
-				/*if (ImGui::Button("Surrender All Suspects"))
-					Cheats::SurrenderAll(ETeam::TEAM_SUSPECT);
-				HostOnlyTooltip();
+				if (ImGui::Button("Collect All Evidence"))
+					Cheats::GetAllEvidence();
 
-				ImGui::SameLine();*/
-
-				/*if (ImGui::Button("Surrender All Civilians"))
-					Cheats::SurrenderAll(ETeam::TEAM_CIVILIAN);
-				HostOnlyTooltip();
-
-				ImGui::SameLine();*/
-
-				/*if (ImGui::Button("Collect All Evidence"))
-					Cheats::GetAllEvidence();*/
-
-				/*if (ImGui::Button("Unlock All Doors"))
+				if (ImGui::Button("Unlock All Doors"))
 					Cheats::UnlockDoors();
-				HostOnlyTooltip();*/
+				HostOnlyTooltip();
 
 				if (ImGui::Button("Force Official Score"))
 					OfficialScore::Update(GVars.World);

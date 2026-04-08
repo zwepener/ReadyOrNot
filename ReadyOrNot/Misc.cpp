@@ -203,31 +203,6 @@ void Cheats::UnlockDoors()
 	}
 }
 
-void Cheats::SurrenderAll(ETeam Team)
-{
-	if (!GVars.Level) return;
-	ULevel* Level = GVars.Level;
-	if (Level) {
-		ActorsCopy = Level->Actors; // snapshot to prevent mid-iteration changes causing crashes
-		if (!ActorsCopy || ActorsCopy.Num() == 0) return;
-		
-		for (AActor* Actor : ActorsCopy)
-		{
-			if (!Actor || !Utils::IsValidActor(Actor)) continue;
-			if (Team == ETeam::TEAM_CIVILIAN && Actor->IsA(ACivilianCharacter::StaticClass()) || Team == ETeam::TEAM_SUSPECT && Actor->IsA(ASuspectCharacter::StaticClass()))
-			{
-				AReadyOrNotCharacter* Char = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-				if (!Char) continue;
-				if (Char->IsArrestedOrSurrendered()) continue; // Can't re-surrender already surrendered civilians or it will crash
-				Char->OnRep_Surrendered();
-				Char->bSurrendered = true;
-				Char->bSurrenderComplete = true;
-				Char->OnRep_Surrendered();
-			}
-		}
-	}
-}
-
 void Cheats::AntiSway()
 {
 	SDK::ABaseMagazineWeapon* EquippedWeapon = nullptr;

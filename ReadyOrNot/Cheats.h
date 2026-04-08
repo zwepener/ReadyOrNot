@@ -81,7 +81,6 @@ struct Cheats
 	static void GetAllEvidence();
 	static void Lean();
 	static void UnlockDoors();
-	static void SurrenderAll(ETeam Team); // Surrender all of a specific team
 	static void AntiSway();
 	static void GiveAchievements();
 };
