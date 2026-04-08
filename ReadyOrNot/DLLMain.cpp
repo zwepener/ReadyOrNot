@@ -265,10 +265,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				/*if (ImGui::Button("Collect All Evidence"))
 					Cheats::GetAllEvidence();*/
 
-				/*if (ImGui::Button("AutoWin"))
-					Cheats::AutoWin();
-				HostOnlyTooltip();*/
-
 				/*if (ImGui::Button("Unlock All Doors"))
 					Cheats::UnlockDoors();
 				HostOnlyTooltip();*/

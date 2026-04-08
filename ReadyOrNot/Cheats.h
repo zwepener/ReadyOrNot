@@ -84,7 +84,6 @@ struct Cheats
 	static void RenderEnabledOptions();
 	static void Lean();
 	static void UnlockDoors();
-	static void AutoWin();
 	static void ListPlayers();
 	//static void ChangeGameRenderSettings();
 	static void NoClipToggle();

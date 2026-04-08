@@ -213,59 +213,6 @@ void Cheats::Lean()
 	GVars.ReadyOrNotChar->QuickLeanIntensity = 1000000.0f;
 }
 
-void Cheats::AutoWin()
-{
-	if (!GVars.GameState || !GVars.ReadyOrNotChar) return;
-
-	AReadyOrNotGameState* GameState = GVars.GameState;
-
-	GetAllEvidence();
-
-	for (AEvidenceActor* Evidence : GameState->AllEvidenceActors)
-	{
-		if (!Evidence) continue;
-		if (Evidence->EvidenceComponent&& Evidence->EvidenceComponent->CanBeCollected())
-		{
-			for (FScoreBonus& Bonus : Evidence->ScoringComponent->ScoringData.Bonuses)
-			{
-				Bonus.bEnabled = true;
-				Bonus.bGiven = true;
-				Bonus.Score = 10000;
-			}
-			for (FScorePenalty& Penalty : Evidence->ScoringComponent->ScoringData.Penalties)
-			{
-				Penalty.bEnabled = false;
-				Penalty.bGiven = false;
-				Penalty.Score = 0;
-			}
-			Evidence->OnEvidenceStateChanged(EEvidenceActorState::Collected);
-		}
-	}
-	for (AReportableActor* Actor : GameState->AllReportableActors)
-	{
-		GVars.ReadyOrNotChar->Server_ReportToTOC(Actor, false ,false);
-		GVars.ReadyOrNotChar->Server_ReportTarget(Actor);
-		Actor->InteractableComponent->OnInteract(((APlayerCharacter*)GVars.ReadyOrNotChar));
-	}
-	for (AObjective* Objective : GameState->MissionObjectives)
-	{
-		if (!Objective) continue;
-		for (FScoreBonus &Bonus : Objective->ScoringComponent->ScoringData.Bonuses)
-		{
-			Bonus.bEnabled = true;
-			Bonus.bGiven = true;
-			Bonus.Score = 10000;
-			
-		}
-		for (FScorePenalty& Penalty : Objective->ScoringComponent->ScoringData.Penalties)
-		{
-			Penalty.bEnabled = false;
-			Penalty.bGiven = false;
-			Penalty.Score = 0;
-		}
-	}
-}
-
 void Cheats::UnlockDoors()
 {
 	if (!GVars.GameState) return;
