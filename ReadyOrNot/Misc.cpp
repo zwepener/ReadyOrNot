@@ -12,10 +12,6 @@ using namespace SDK;
 
 TArray<AActor*> ActorsCopy;
 
-std::vector<bool> CheatToggles;
-
-ImVec2 CheatOptionsWindowSize = ImVec2(0, 0);
-
 void Cheats::ToggleGodMode() {
 	if (!GVars.PlayerController) return;
 	if (!GVars.ReadyOrNotChar) return;
