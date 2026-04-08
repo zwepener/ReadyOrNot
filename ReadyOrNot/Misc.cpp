@@ -59,24 +59,6 @@ void Cheats::PenetrateWalls()
 	Gun->PenetrationDistance = 10000; // Move this
 }
 
-void Cheats::AddAutoFire()
-{
-	if (!GVars.ReadyOrNotChar)
-	{
-		Utils::Error("Character Invalid: AddAutoFire ; Misc.cpp");
-		return;
-	}
-	if (!GVars.ReadyOrNotChar->GetEquippedWeapon())
-	{
-		Utils::Error("Weapon Invalid: AddAutoFire ; Misc.cpp");
-		return;
-	}
-	auto* Character = reinterpret_cast<APlayerCharacter*>(GVars.ReadyOrNotChar);
-	auto* Gun = Character->GetEquippedWeapon();
-
-	Gun->AvailableFireModes.Add(EFireMode::FM_Auto);
-}
-
 void Cheats::InstaKill()
 {
 	if (!GVars.ReadyOrNotChar)

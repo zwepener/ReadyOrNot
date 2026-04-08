@@ -76,7 +76,6 @@ struct Cheats
 	static void ToggleGodMode();
 	static void ToggleInfAmmo();
 	static void Aimbot();
-	static void AddAutoFire();
 	static void RemoveRecoil();
 	static void RemoveSpread();
 	static void SetFireRate(float FireRate);
