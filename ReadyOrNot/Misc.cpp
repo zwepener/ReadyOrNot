@@ -10,7 +10,6 @@
 
 using namespace SDK;
 
-FRChatMessage Msg;
 TArray<AActor*> ActorsCopy;
 
 std::vector<bool> CheatToggles;
@@ -57,27 +56,6 @@ void Cheats::PenetrateWalls()
 	Gun->CurrentAmmoType.PenetrationDistance = 100000;
 	Gun->CurrentAmmoType.PenetrationLevel = 10;
 	Gun->PenetrationDistance = 10000; // Move this
-}
-
-void Cheats::SetFireRate(float FireRateMult)
-{
-	if (!GVars.ReadyOrNotChar)
-	{
-		Utils::Error("Character Invalid: SetFireRate ; Misc.cpp");
-		return;
-	}
-	if (!GVars.ReadyOrNotChar->GetEquippedWeapon())
-	{
-		Utils::Error("Weapon Invalid: SetFireRate ; Misc.cpp");
-		return;
-	}
-
-	auto* Character = reinterpret_cast<APlayerCharacter*>(GVars.ReadyOrNotChar);
-	auto* Gun = Character->GetEquippedWeapon();
-	
-	Gun->FireRate = 60 / FireRateMult; // Fire rate has to be adjusted from RPM to delay between shots
-
-	//Gun->RefireDelay = 0.0f;
 }
 
 void Cheats::RemoveSpread()

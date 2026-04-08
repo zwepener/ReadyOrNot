@@ -78,7 +78,6 @@ struct Cheats
 	static void Aimbot();
 	static void RemoveRecoil();
 	static void RemoveSpread();
-	static void SetFireRate(float FireRate);
 	static void PenetrateWalls();
 	static void RenderESP();
 	static void AddMag();
