@@ -146,20 +146,6 @@ void Cheats::RemoveRecoil()
 	Character->RecoilSpeed = 0.0f;
 }
 
-void Cheats::AddMag()
-{
-	if (!GVars.ReadyOrNotChar || !GVars.PlayerController || !GVars.PlayerController->HasAuthority()) 
-		return;
-
-	auto* Gun = GVars.ReadyOrNotChar->GetEquippedWeapon();
-	if (!Gun) return;
-
-	FMagazine NewMag{};
-	NewMag.Ammo = Gun->MagazineCountDefault;
-	NewMag.AmmoType = 1;
-	Gun->Server_AddMagazine(NewMag);
-}
-
 void Cheats::ArrestAll(ETeam Team)
 {
 	if (!GVars.Level) return;

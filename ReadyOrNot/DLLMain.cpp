@@ -245,9 +245,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				if (ImGui::Button("Add Penetration"))
 					Cheats::PenetrateWalls();
 
-				/*if (ImGui::Button("Add Magazine"))
-					Cheats::AddMag();*/
-
 				ImGui::EndTabItem();
 			}
 

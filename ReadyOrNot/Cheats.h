@@ -80,7 +80,6 @@ struct Cheats
 	static void RemoveSpread();
 	static void PenetrateWalls();
 	static void RenderESP();
-	static void AddMag();
 	static void ArrestAll(ETeam Team); // Arrest all of a specific team
 	static void KillAll(ETeam Team);   // Kill all of a specific team
 	static void GetAllEvidence();
