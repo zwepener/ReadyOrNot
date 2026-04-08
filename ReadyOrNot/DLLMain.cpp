@@ -250,19 +250,9 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 			if (ImGui::BeginTabItem("World"))
 			{
-				/*if (ImGui::Button("Kill All Suspects"))
-					Cheats::KillAll(ETeam::TEAM_SUSPECT);
-
-				ImGui::SameLine();*/
-
 				/*if (ImGui::Button("Surrender All Suspects"))
 					Cheats::SurrenderAll(ETeam::TEAM_SUSPECT);
 				HostOnlyTooltip();
-
-				ImGui::SameLine();*/
-
-				/*if (ImGui::Button("Kill All Civilians"))
-					Cheats::KillAll(ETeam::TEAM_CIVILIAN);
 
 				ImGui::SameLine();*/
 

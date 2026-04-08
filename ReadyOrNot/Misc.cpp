@@ -146,35 +146,6 @@ void Cheats::RemoveRecoil()
 	Character->RecoilSpeed = 0.0f;
 }
 
-void Cheats::KillAll(ETeam Team)
-{
-	if (!GVars.Level) return;
-	if (ULevel* Level = GVars.Level) {
-		ActorsCopy = Level->Actors; // snapshot to prevent mid-iteration changes causing crashes
-		if (!ActorsCopy || ActorsCopy.Num() == 0) return;
-
-		for (AActor* Actor : ActorsCopy)
-		{
-			if (!Actor || !Utils::IsValidActor(Actor)) continue;
-
-			if (Team == ETeam::TEAM_SUSPECT && Actor->IsA(ASuspectCharacter::StaticClass()) || Team == ETeam::TEAM_CIVILIAN && Actor->IsA(ACivilianCharacter::StaticClass()) || Team == ETeam::TEAM_SWAT && Actor->IsA(ASWATCharacter::StaticClass()))
-			{
-				if (GVars.PlayerController->HasAuthority())
-				{
-					reinterpret_cast<APlayerCharacter*>(Actor)->Server_Kill();
-					reinterpret_cast<APlayerCharacter*>(Actor)->Server_ReportToTOC(Actor, false, false);
-				}
-				else
-				{
-					reinterpret_cast<APlayerCharacter*>(Actor)->Kill();
-					reinterpret_cast<APlayerCharacter*>(Actor)->Server_ReportToTOC(Actor, false, false);
-				}
-					
-			}
-		}
-	}
-}
-
 void Cheats::GetAllEvidence()
 {
 	if (!GVars.Level || !GVars.ReadyOrNotChar) return;
