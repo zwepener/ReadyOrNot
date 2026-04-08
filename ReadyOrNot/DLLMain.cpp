@@ -34,7 +34,6 @@ static void Cleanup(HMODULE hModule);
 void SaveSettings();
 void LoadSettings();
 
-static ImGuiKey TriggerBotKey = ImGuiKey_None;
 static ImGuiKey ESPKey = ImGuiKey_None;
 static ImGuiKey AimButton = ImGuiKey_None;
 
@@ -45,7 +44,7 @@ static int UninjectButton = VK_END;
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 WNDPROC oWndProc = nullptr;
 
-LRESULT __stdcall WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+static LRESULT __stdcall WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	if (!Cleaning.load())
 	{
 		if (ImGui::GetCurrentContext()) {
@@ -223,20 +222,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 				ImGui::Checkbox("Aimbot", &CVars.Aimbot);
 
-				ImGui::Checkbox("Silent Aim", &CVars.SilentAim);
-				AddDefaultTooltip("Not fully fleshed out so use with caution.");
-				HostOnlyTooltip();
-
 				ImGui::Checkbox("ESP", &CVars.ESP);
-
-				ImGui::SliderFloat("Player Speed", &CVars.Speed, 1, 30, "%.1f");
-				ImGui::SameLine();
-				ImGui::Checkbox("Enable Speed", &CVars.SpeedEnabled);
-
-				if (ImGui::SliderFloat("FOV", &CVars.FOV, 10.0f, 179.9f))
-				{
-					Cheats::ChangeFOV();
-				}
 
 				if (ImGui::Button("Give all Achievements"))
 					Cheats::GiveAchievements();
@@ -253,78 +239,72 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				if (ImGui::Button("Remove Recoil"))
 					Cheats::RemoveRecoil();
 
-				ImGui::Checkbox("Anti Sway", &CVars.AntiSway);
-
 				if (ImGui::Button("Remove Spread"))
 					Cheats::RemoveSpread();
-
-				if (ImGui::Button("Add Auto Fire"))
-					Cheats::AddAutoFire();
 
 				if (ImGui::Button("Add Penetration"))
 					Cheats::PenetrateWalls();
 
-				if (ImGui::Button("Insta Kill"))
-					Cheats::InstaKill();
+				/*if (ImGui::Button("Add Auto Fire"))
+					Cheats::AddAutoFire();*/
 
-				if (ImGui::Button("Increase Fire Rate"))
-					Cheats::SetFireRate(0.01f);
-				
-				ImGui::Checkbox("Shoot From Reticle", &CVars.ShootFromReticle);
+				/*if (ImGui::Button("Insta Kill"))
+					Cheats::InstaKill();*/
 
-				if (ImGui::Button("Add Magazine"))
-					Cheats::AddMag();
+				/*if (ImGui::Button("Increase Fire Rate"))
+					Cheats::SetFireRate(0.01f);*/
 
-				ImGui::Checkbox("TriggerBot", &CVars.TriggerBot);
+				/*if (ImGui::Button("Add Magazine"))
+					Cheats::AddMag();*/
 
 				ImGui::EndTabItem();
 			}
 
 			if (ImGui::BeginTabItem("World"))
 			{
-				if (ImGui::Button("Kill All Suspects"))
+				/*if (ImGui::Button("Kill All Suspects"))
 					Cheats::KillAll(ETeam::TEAM_SUSPECT);
 
-				ImGui::SameLine();
+				ImGui::SameLine();*/
 
-				if (ImGui::Button("Surrender All Suspects"))
+				/*if (ImGui::Button("Surrender All Suspects"))
 					Cheats::SurrenderAll(ETeam::TEAM_SUSPECT);
 				HostOnlyTooltip();
 
-				ImGui::SameLine();
+				ImGui::SameLine();*/
 
-				if (ImGui::Button("Arrest All Suspects"))
+				/*if (ImGui::Button("Arrest All Suspects"))
 					Cheats::ArrestAll(ETeam::TEAM_SUSPECT);
 				HostOnlyTooltip();
 
 				if (ImGui::Button("Kill All Civilians"))
 					Cheats::KillAll(ETeam::TEAM_CIVILIAN);
 
-				ImGui::SameLine();
+				ImGui::SameLine();*/
 
-				if (ImGui::Button("Surrender All Civilians"))
+				/*if (ImGui::Button("Surrender All Civilians"))
 					Cheats::SurrenderAll(ETeam::TEAM_CIVILIAN);
 				HostOnlyTooltip();
 
-				ImGui::SameLine();
+				ImGui::SameLine();*/
 
-				if (ImGui::Button("Arrest All Civilians"))
+				/*if (ImGui::Button("Arrest All Civilians"))
 					Cheats::ArrestAll(ETeam::TEAM_CIVILIAN);
-				HostOnlyTooltip();
+				HostOnlyTooltip();*/
 
-				if (ImGui::Button("Collect All Evidence"))
-					Cheats::GetAllEvidence();
+				/*if (ImGui::Button("Collect All Evidence"))
+					Cheats::GetAllEvidence();*/
 
-				if (ImGui::Button("AutoWin"))
+				/*if (ImGui::Button("AutoWin"))
 					Cheats::AutoWin();
-				HostOnlyTooltip();
+				HostOnlyTooltip();*/
 
-				if (ImGui::Button("Unlock All Doors"))
+				/*if (ImGui::Button("Unlock All Doors"))
 					Cheats::UnlockDoors();
-				HostOnlyTooltip();
+				HostOnlyTooltip();*/
 
-				ImGui::Checkbox("Bullet Time", &CVars.BulletTime);
-				HostOnlyTooltip();
+				if (ImGui::Button("Force Official Score"))
+					OfficialScore::Update(GVars.World);
 
 				ImGui::EndTabItem();
 			}
@@ -358,26 +338,9 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				{
 					ImGui::SliderFloat("Aimbot FOV", &AimbotSettings.MaxFOV, 0.01f, 180.0f, "%.1f");
 
-					ImGui::Checkbox("Should Aimbot require LOS", &AimbotSettings.LOS);
-					AddDefaultTooltip("Targets must be visible; line - of - sight required.");
-
-					ImGui::Checkbox("Target Civilians", &AimbotSettings.TargetCivilians);
-
-					ImGui::Checkbox("Target Dead", &AimbotSettings.TargetDead);
-
-					ImGui::Checkbox("Target Arrested", &AimbotSettings.TargetArrested);
-
-					ImGui::Checkbox("Target All", &AimbotSettings.TargetAll);
-
 					ImGui::SliderFloat("Max Distance", &AimbotSettings.MaxDistance, 0.0f, 300.0f, "%.1f");
 
 					ImGui::SliderFloat("Minimum Distance", &AimbotSettings.MinDistance, 0.0f, 100.0f, "%.1f");
-
-					ImGui::Checkbox("Smoothing", &AimbotSettings.Smooth);
-
-					ImGui::SliderFloat("Smoothing Vector", &AimbotSettings.SmoothingVector, 1.0f, 20.0f, "%.2f");
-
-					ImGui::Checkbox("Draw Arrow", &AimbotSettings.DrawArrow);
 
 					ImGui::Checkbox("Draw FOV", &AimbotSettings.DrawFOV);
 
@@ -427,109 +390,15 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				{
 					ImGui::Checkbox("Show Team", &ESPSettings.ShowTeam);
 
-					ImGui::Checkbox("Show Box", &ESPSettings.ShowBox);
-
 					ImGui::Checkbox("Show Traps", &ESPSettings.ShowTraps);
-
-					ImGui::Checkbox("Show Enemy Distance", &ESPSettings.ShowEnemyDistance);
-
-					ImGui::Checkbox("Show Bones", &ESPSettings.Bones);
-
-					ImGui::ColorEdit4("Suspect Color", (float*)&ESPSettings.SuspectColor, ImGuiColorEditFlags_NoInputs);
-
-					ImGui::ColorEdit4("Civilian Color", (float*)&ESPSettings.CivilianColor, ImGuiColorEditFlags_NoInputs);
-
-					ImGui::ColorEdit4("Dead Color", (float*)&ESPSettings.DeadColor, ImGuiColorEditFlags_NoInputs);
-
-					ImGui::ColorEdit4("Team Color", (float*)&ESPSettings.TeamColor, ImGuiColorEditFlags_NoInputs);
-
-					ImGui::ColorEdit4("Arrested Color", (float*)&ESPSettings.ArrestColor, ImGuiColorEditFlags_NoInputs);
-
-					ImGui::Checkbox("LOS", &ESPSettings.LOS);
-
-					if (ImGui::SliderFloat("Bone Opacity", &ESPSettings.BoneOpacity, 0.0f, 1.0f, "%.2f"))
-					{
-						ESPSettings.SuspectColor = ImVec4(1.0f, 0.0f, 0.0f, ESPSettings.BoneOpacity);
-						ESPSettings.CivilianColor = ImVec4(0.0f, 0.0f, 1.0f, ESPSettings.BoneOpacity);
-						ESPSettings.DeadColor = ImVec4(0.0f, 0.0f, 0.0f, ESPSettings.BoneOpacity);
-						ESPSettings.TeamColor = ImVec4(0.0f, 1.0f, 0.0f, ESPSettings.BoneOpacity);
-						ESPSettings.ArrestColor = ImVec4(1.0f, 1.0f, 0.0f, ESPSettings.BoneOpacity);
-					}
 
 					ImGui::Checkbox("Show Objectives", &ESPSettings.ShowObjectives);
 					AddDefaultTooltip("The Objectives don't show the actual location");
 					ImGui::TreePop();
 				}
 
-				if (ImGui::TreeNode("Silent Aim Settings"))
-				{
-					ImGui::Checkbox("Target Civilians", &SilentAimSettings.TargetCivilians);
-
-					ImGui::Checkbox("Target All", &SilentAimSettings.TargetAll);
-
-					ImGui::Checkbox("Target Dead", &SilentAimSettings.TargetDead);
-
-					ImGui::Checkbox("Target Surrendered", &SilentAimSettings.TargetSurrendered);
-
-					ImGui::Checkbox("Target Arrested", &SilentAimSettings.TargetArrested);
-
-					ImGui::SliderFloat("Silent Aim FOV", &SilentAimSettings.MaxFOV, 0, 180.0f, "%.1f");
-
-					ImGui::Checkbox("Draw FOV", &SilentAimSettings.DrawFOV);
-
-					ImGui::SliderFloat("FOV Line Thickness", &SilentAimSettings.FOVThickness, 0.1f, 10.0f, "%.2f");
-
-					ImGui::Checkbox("Draw Snap line", &SilentAimSettings.DrawArrow);
-
-					ImGui::SliderFloat("Snap Line Thickness", &SilentAimSettings.ArrowThickness, 0.1f, 10.0f, "%.2f");
-
-					ImGui::Checkbox("Require LOS", &SilentAimSettings.RequiresLOS);
-
-					ImGui::SliderFloat("Hit Chance", &SilentAimSettings.HitChance, 0.0f, 100, "%.1f");
-
-					if (ImGui::BeginCombo("Target Bone", TextVars.SilentAimBone.c_str()))
-					{
-						for (int i = 0; i < IM_ARRAYSIZE(BoneOptions); i++)
-						{
-							bool is_selected = (TextVars.SilentAimBone == BoneOptions[i].second);
-							if (ImGui::Selectable(BoneOptions[i].first, is_selected))
-							{
-								TextVars.SilentAimBone = BoneOptions[i].second;
-							}
-							if (is_selected)
-								ImGui::SetItemDefaultFocus(); // make the selected item visible
-						}
-						ImGui::EndCombo();
-					}
-
-					ImGui::TreePop();
-				}
-
 				if (ImGui::TreeNode("Misc Settings"))
 				{
-					ImGui::InputFloat("Bullet Time Speed", &CVars.BulletTimeSpeed);
-
-					ImGui::SeparatorText("Reticle Settings");
-
-					ImGui::Checkbox("Reticle", &CVars.Reticle);
-
-					ImGui::ColorEdit4("Reticle Color", (float*)&MiscSettings.ReticleColor);
-
-					ImGui::DragFloat2("Reticle Position", (float*)&MiscSettings.ReticlePosition, 1, -100, 100);
-
-					ImGui::SliderFloat("Reticle Size", &MiscSettings.ReticleSize, 1, 15);
-
-					ImGui::Checkbox("Use a Cross Reticle", &MiscSettings.CrossReticle);
-
-					ImGui::Checkbox("Only Show Reticle while Throwing a Grenade", &MiscSettings.ReticleWhenThrowing);
-
-					ImGui::SeparatorText("TriggerBot Settings");
-
-					ImGui::Checkbox("TriggerBot Shoots Civilians", &MiscSettings.TriggerBotTargetsCivilians);
-
-					ImGui::Checkbox("TriggerBot Uses SilentAim", &MiscSettings.TriggerBotUsesSilentAim);
-					AddDefaultTooltip("Guarantees you will hit the target");
-
 					ImGui::SeparatorText("Other");
 
 					ImGui::Checkbox("Show Enabled Options", &CVars.RenderOptions);
@@ -541,28 +410,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 					ImGui::Checkbox("Should Save Enabled Cheats", &MiscSettings.ShouldSaveCVars);
 
 					ImGui::SeparatorText("KeyBinds");
-
-					// Create a combo box
-					const char* TBpreview = ImGui::GetKeyName(TriggerBotKey);
-					if (!TBpreview) TBpreview = "None";
-
-					if (ImGui::BeginCombo("Select Key for TriggerBot", TBpreview))
-					{
-						for (int key = ImGuiKey_NamedKey_BEGIN; key < ImGuiKey_NamedKey_END; ++key)
-						{
-							ImGuiKey current = static_cast<ImGuiKey>(key);
-							const char* keyName = ImGui::GetKeyName(current);
-							if (!keyName || !*keyName) continue; // skip empty names
-
-							bool isSelected = (TriggerBotKey == current);
-							if (ImGui::Selectable(keyName, isSelected))
-								TriggerBotKey = current;
-
-							if (isSelected)
-								ImGui::SetItemDefaultFocus();
-						}
-						ImGui::EndCombo();
-					}
 
 					const char* ESPpreview = ImGui::GetKeyName(ESPKey);
 					if (!ESPpreview) ESPpreview = "None";
@@ -609,7 +456,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 					ImGui::TreePop();
 				}
 
-
 				ImGui::EndTabItem();
 			}
 
@@ -625,10 +471,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 			ImGui::EndTabBar();
 		}
 
-		ImGui::Separator();
-		ImGui::Text("You can find me on UnknownCheats.me as Peachmarrow13.");
-		ImGui::SameLine();
-		ImGui::Text("This cheat was released on UnknownCheats.me for free, do not pay for this.");
 		ImGui::End();
 	}
 
@@ -645,59 +487,13 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	if (CVars.ListPlayers)
 		Cheats::ListPlayers();
 
-	if (CVars.BulletTime)
-		GVars.World->K2_GetWorldSettings()->TimeDilation = CVars.BulletTimeSpeed; // Slow-mo
-	else
-		GVars.World->K2_GetWorldSettings()->TimeDilation = 1.0f; // Normal
-
 	if (CVars.ESP)
 		Cheats::RenderESP();
 
-	if (CVars.SilentAim)
-	{
-		if (SilentAimSettings.DrawFOV)
-			Utils::DrawFOV(SilentAimSettings.MaxFOV, SilentAimSettings.FOVThickness);
-
-		AActor* TargetActor =
-			Utils::GetBestTarget(
-				GVars.PlayerController,
-				SilentAimSettings.TargetCivilians,
-				SilentAimSettings.TargetArrested,
-				SilentAimSettings.TargetSurrendered,
-				SilentAimSettings.TargetDead,
-				SilentAimSettings.MaxFOV,
-				SilentAimSettings.RequiresLOS,
-				TextVars.SilentAimBone,
-				SilentAimSettings.TargetAll);
-
-		if (TargetActor)
-		{
-			auto* RONC = GVars.ReadyOrNotChar;
-
-			std::wstring WideString = UtfN::StringToWString(TextVars.SilentAimBone);
-			FName BoneName = UKismetStringLibrary::Conv_StringToName(WideString.c_str());
-
-			FVector TargetLocation = ((AReadyOrNotCharacter*)TargetActor)->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
-
-			if (SilentAimSettings.DrawArrow)
-				Utils::DrawSnapLine(TargetLocation, SilentAimSettings.ArrowThickness);
-		}
-	}
-
-	if (CVars.AntiSway)
-		Cheats::AntiSway();
-
-	if (CVars.Reticle)
-		Cheats::DrawReticle();
+	Cheats::AntiSway();
 
 	if (CVars.Aimbot)
 		Cheats::Aimbot();
-
-	if (CVars.TriggerBot)
-		Cheats::TriggerBot();
-
-	if (CVars.SpeedEnabled)
-		Cheats::SetPlayerSpeed();
 
 	if (Engine::pRenderTargetView) {
 		Engine::pContext->OMSetRenderTargets(1, &Engine::pRenderTargetView, nullptr);
@@ -716,11 +512,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-	if (TriggerBotKey != ImGuiKey_None && ImGui::IsKeyPressed(TriggerBotKey, false))
-	{
-		CVars.TriggerBot = !CVars.TriggerBot;
-	}
-
 	if (ESPKey != ImGuiKey_None && ImGui::IsKeyPressed(ESPKey, false))
 	{
 		CVars.ESP = !CVars.ESP;
@@ -731,7 +522,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	return Engine::oPresent ? Engine::oPresent(SwapChain, SyncInterval, Flags) : S_OK;
 }
 
-DWORD MainThread(HMODULE hModule)
+static DWORD MainThread(HMODULE hModule)
 {
 	AllocConsole();
 	FILE* Dummy;
@@ -743,10 +534,9 @@ DWORD MainThread(HMODULE hModule)
 
 	int Attempts = 0;
 
-	while (!UEngine::GetEngine() && Attempts < 50)
-	{
-		Attempts++;
-		printf("Waiting for game to load...\n");
+	for (int i = 0; i < 50; i++) {
+		if (UEngine::GetEngine()) break;
+		if (i == 0) printf("Waiting for game to load...\n");
 		Sleep(100);
 	}
 
@@ -769,7 +559,7 @@ DWORD MainThread(HMODULE hModule)
 	else
 		printf("Engine hooks initialized successfully.\n");
 
-	Sleep(1000); // Wait a second to ensure everything is loaded	
+	Sleep(1000); // Wait a second to ensure everything is loaded
 
 	std::cout << "Cheat Injected\n";
 
@@ -835,16 +625,6 @@ void SaveSettings()
 	else
 		printf("[ERROR] Could not open ESPSettings.bin for writing!\n");
 
-	// Save SilentAimSettings (binary)
-	std::ofstream SilentAimSettingsfile("SilentAimSettings.bin", std::ios::binary);
-	if (SilentAimSettingsfile.is_open())
-	{
-		SilentAimSettingsfile.write(reinterpret_cast<char*>(&SilentAimSettings), sizeof(SilentAimSettings));
-		SilentAimSettingsfile.close();
-	}
-	else
-		printf("[ERROR] Could not open SilentAimSettings.bin for writing!\n");
-
 	// Save TextVars strings
 	std::ofstream TextVarsfile("TextVars.bin", std::ios::binary);
 	if (TextVarsfile.is_open())
@@ -853,11 +633,6 @@ void SaveSettings()
 		size_t len = TextVars.AimbotBone.size();
 		TextVarsfile.write(reinterpret_cast<char*>(&len), sizeof(len));
 		TextVarsfile.write(TextVars.AimbotBone.data(), len);
-
-		// Save SilentAimBone
-		len = TextVars.SilentAimBone.size();
-		TextVarsfile.write(reinterpret_cast<char*>(&len), sizeof(len));
-		TextVarsfile.write(TextVars.SilentAimBone.data(), len);
 
 		len = TextVars.DebugFunctionNameMustInclude.size();
 		TextVarsfile.write(reinterpret_cast<char*>(&len), sizeof(len));
@@ -887,7 +662,6 @@ void SaveSettings()
 			printf("[ERROR] Could not open CVars.bin for writing!\n");
 	}
 }
-
 
 void LoadSettings()
 {
@@ -936,20 +710,6 @@ void LoadSettings()
 
 	ESPSettingsinfile.close();
 
-	std::ifstream SilentAimSettingsinfile("SilentAimSettings.bin", std::ios::binary);
-
-	if (!SilentAimSettingsinfile.is_open()) 
-	{
-		printf("[INFO] SilentAimSettings.bin not found, using defaults.\n");
-		return;
-	}
-
-	SilentAimSettingsinfile.seekg(0);
-
-	SilentAimSettingsinfile.read(reinterpret_cast<char*>(&SilentAimSettings), sizeof(SilentAimSettings));
-
-	SilentAimSettingsinfile.close();
-
 	std::ifstream TextVarsinfile("TextVars.bin", std::ios::binary);
 
 	if (!TextVarsinfile.is_open()) 
@@ -958,14 +718,10 @@ void LoadSettings()
 		return;
 	}
 
-	size_t len;
+	size_t len = 0;
 	TextVarsinfile.read(reinterpret_cast<char*>(&len), sizeof(len));
 	TextVars.AimbotBone.resize(len);
 	TextVarsinfile.read(TextVars.AimbotBone.data(), len);
-
-	TextVarsinfile.read(reinterpret_cast<char*>(&len), sizeof(len));
-	TextVars.SilentAimBone.resize(len);
-	TextVarsinfile.read(TextVars.SilentAimBone.data(), len);
 
 	TextVarsinfile.read(reinterpret_cast<char*>(&len), sizeof(len));
 	TextVars.DebugFunctionNameMustInclude.resize(len);
@@ -1005,11 +761,8 @@ void Cleanup(HMODULE hModule)
 	CVars.ESP = false;
 	CVars.GodMode = false;
 	CVars.InfAmmo = false;
-	CVars.SpeedEnabled = false;
-	CVars.Speed = 1;
 	Cheats::ToggleGodMode();
 	Cheats::ToggleInfAmmo();
-	Cheats::SetPlayerSpeed();
 
 	if (UEngine::GetEngine())
 	{
