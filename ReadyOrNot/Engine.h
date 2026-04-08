@@ -1,13 +1,7 @@
 #pragma once
 
-//#pragma pack(push, 8)
-#include "SDK/ReadyOrNot_parameters.hpp"
-#include "SDK/ReadyOrNot_classes.hpp"
-#include "SDK/Engine_classes.hpp"
-#include "SDK/CoreUObject_classes.hpp"
-#include "SDK/CoreUObject_parameters.hpp"
-#include "SDK/Engine_parameters.hpp"
-#include "SDK/Basic.hpp"
+//#pragma warning(push, 0)
+#include <SDK.hpp>
 //#pragma pack(pop)
 
 #include <d3d11.h>
@@ -28,10 +22,12 @@
 #include <unordered_map>
 #include <numbers>
 
-#include "minhook/include/MinHook.h"
+#include <MinHook.h>
 #include "Cheats.h"
 #include "Utils.h"
+#include "OfficialScore.hpp"
 
+#pragma comment(lib, "libMinHook.x64.lib")
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
 
