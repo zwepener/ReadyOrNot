@@ -81,7 +81,6 @@ struct Cheats
 	static void PenetrateWalls();
 	static void RenderESP();
 	static void GetAllEvidence();
-	static void RenderEnabledOptions();
 	static void Lean();
 	static void UnlockDoors();
 	static void ListPlayers();

@@ -179,32 +179,6 @@ void Cheats::GetAllEvidence()
 	}
 }
 
-void Cheats::RenderEnabledOptions()
-{
-	if (!CVars.RenderOptions) return;
-	float Hue = fmodf(static_cast<float>(ImGui::GetTime() * 0.2f), 1.0f); // cycles every 5s
-	ImVec4 Color = ImColor::HSV(Hue, 1.f, 1.f);
-
-	ImGui::SetNextWindowBgAlpha(0.3f);
-	ImGui::Begin("Enabled Options", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoTitleBar);
-
-	ImGui::SetWindowPos(ImVec2(10, 30));
-
-	ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 1.0f), "Enabled Options:");
-	if (CVars.GodMode)
-		ImGui::TextColored(Color, "God Mode");
-	if (CVars.InfAmmo)
-		ImGui::TextColored(Color, "Infinite Ammo");
-	if (CVars.Aimbot)
-		ImGui::TextColored(Color, "Aimbot");
-	if (CVars.ESP)
-		ImGui::TextColored(Color, "ESP");
-
-	CheatOptionsWindowSize = ImGui::GetWindowSize();
-
-	ImGui::End();
-}
-
 void Cheats::Lean()
 {
 	if (!GVars.ReadyOrNotChar) return;

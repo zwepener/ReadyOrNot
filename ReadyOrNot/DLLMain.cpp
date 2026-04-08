@@ -447,9 +447,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	else
 		AimbotKeyDown = true;
 
-	if (CVars.RenderOptions)
-		Cheats::RenderEnabledOptions();
-
 	if (CVars.ListPlayers)
 		Cheats::ListPlayers();
 
