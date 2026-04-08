@@ -48,8 +48,6 @@ struct CVarsstruct
 	bool InfAmmo = false;
 	bool Aimbot = false;
 	bool ESP = false;
-	bool RenderOptions = false;
-	bool ListPlayers = false;
 	bool SaveDebugToFile = false;
 } inline CVars;
 
@@ -83,7 +81,6 @@ struct Cheats
 	static void GetAllEvidence();
 	static void Lean();
 	static void UnlockDoors();
-	static void ListPlayers();
 	//static void ChangeGameRenderSettings();
 	static void NoClipToggle();
 	//static void GoTo(FVector Location);

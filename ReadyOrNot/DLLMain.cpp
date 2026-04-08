@@ -367,10 +367,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				{
 					ImGui::SeparatorText("Other");
 
-					ImGui::Checkbox("Show Enabled Options", &CVars.RenderOptions);
-
-					ImGui::Checkbox("List Players", &CVars.ListPlayers);
-
 					ImGui::Checkbox("Should Auto Save Settings", &MiscSettings.ShouldAutoSave);
 					ImGui::SameLine();
 					ImGui::Checkbox("Should Save Enabled Cheats", &MiscSettings.ShouldSaveCVars);
@@ -446,9 +442,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	}
 	else
 		AimbotKeyDown = true;
-
-	if (CVars.ListPlayers)
-		Cheats::ListPlayers();
 
 	if (CVars.ESP)
 		Cheats::RenderESP();
