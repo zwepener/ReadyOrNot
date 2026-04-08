@@ -161,7 +161,9 @@ float Utils::GetFOVFromScreenCoords(const ImVec2& ScreenLocation)
 
 ImVec2 Utils::FVector2DToImVec2(FVector2D Vector)
 {
-	return ImVec2(Vector.X, Vector.Y);
+    float vX = static_cast<float>(Vector.X);
+    float vY = static_cast<float>(Vector.Y);
+	return ImVec2(vX, vY);
 }
 
 FRotator Utils::GetRotationToTarget(const FVector& Start, const FVector& Target)
@@ -182,7 +184,7 @@ FVector2D Utils::ImVec2ToFVector2D(ImVec2 Vector)
 	return FVector2D(Vector.x, Vector.y);
 }
 
-AActor* Utils::GetBestTarget(APlayerController* ViewPoint, bool TargetCivs, bool TargetArrested, bool TargetSurrendered, bool TargetDead, float MaxFOV, bool RequiresLOS, std::string TargetBone, bool TargetAll)
+AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::string TargetBone)
 {
     if (!GVars.World || !GVars.Level || !ViewPoint || !ViewPoint->PlayerCameraManager) return nullptr;
 
@@ -202,78 +204,35 @@ AActor* Utils::GetBestTarget(APlayerController* ViewPoint, bool TargetCivs, bool
         if (Actor->IsA(AReadyOrNotCharacter::StaticClass()))
         {
             ReadyOrNotChar = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-            if (!ReadyOrNotChar)
-                continue;
-            if (!TargetAll)
-            {
-	            bool bIsCivilian = ReadyOrNotChar->IsCivilian();
-            	bool bIsSuspect = ReadyOrNotChar->IsSuspect();
+            if (!ReadyOrNotChar) continue;
 
-            	// Keep target if suspect OR (civilian AND TargetCivs)
-            	if (!(bIsSuspect || (bIsCivilian && TargetCivs)))
-            		continue;
-            }
+            bool bIsCivilian = ReadyOrNotChar->IsCivilian();
+            bool bIsSuspect = ReadyOrNotChar->IsSuspect();
+
+            if (!bIsSuspect) continue;
         }
-        else
-            continue;
+        else continue;
 
-        if (!ReadyOrNotChar)
-            continue;
-        if (!TargetDead && (ReadyOrNotChar->IsDeadOrUnconscious() || ReadyOrNotChar->IsIncapacitated()))
-            continue;
-        if (!TargetArrested && ReadyOrNotChar->IsArrested())
-            continue;
-        if (!TargetSurrendered && ReadyOrNotChar->IsSurrendered())
-            continue;
+        if (!ReadyOrNotChar) continue;
+        if (ReadyOrNotChar->IsDeadOrUnconscious() || ReadyOrNotChar->IsIncapacitated()) continue;
+        if (ReadyOrNotChar->IsArrested()) continue;
+        if (ReadyOrNotChar->IsSurrendered()) continue;
 
         // Get the target bone location
         FVector BoneLocation = ReadyOrNotChar->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
 
-        if (RequiresLOS)
-        {
-            FVector Start = ViewPoint->PlayerCameraManager->CameraCachePrivate.POV.Location;
-            FVector End = BoneLocation;
-
-            TArray<AActor*> IgnoreActors;
-            //IgnoreActors.Add(GVars.ReadyOrNotChar);
-
-            FHitResult HitResult;
-            bool bHit = UKismetSystemLibrary::LineTraceSingle(
-                GVars.World,
-                Start,
-                End,
-                ETraceTypeQuery::TraceTypeQuery1,
-                true,
-                IgnoreActors,
-                EDrawDebugTrace::None,
-                &HitResult,
-                true,
-                FLinearColor(),
-                FLinearColor(),
-                1.0f
-            );
-
-            AActor* HitActor = nullptr;
-            HitActor = HitResult.Component->GetOwner();
-
-            bool bHasLOS = !HitResult.bBlockingHit || HitActor == ReadyOrNotChar;
-            if (!bHasLOS)
-                continue;
-        }
-
         FVector2D ScreenLocation;
-        if (!ViewPoint->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true))
-            continue;
+        if (!ViewPoint->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true)) continue;
 
         FVector2D ViewportSize = Utils::ImVec2ToFVector2D(GVars.ScreenSize);
         FVector2D ViewportCenter = ViewportSize / 2.0;
         FVector2D Delta = ScreenLocation - ViewportCenter;
 
         // Compute length manually
-        float DeltaLength = std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y);
+        float DeltaLength = static_cast<float>(std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y));
 
         // Normalize by half the screen height
-        float NormalizedOffset = DeltaLength / (ViewportSize.Y * 0.5f);
+        float NormalizedOffset = static_cast<float>(DeltaLength / (ViewportSize.Y * 0.5f));
         float MaxFOVNormalized = MaxFOV / 90.0f;
         float FOV = NormalizedOffset * 90.0f;
         if (NormalizedOffset < MaxFOVNormalized && FOV < BestFOV)
@@ -293,21 +252,12 @@ void Utils::DrawFOV(float MaxFOV, float Thickness = 1.0f)
     FVector2D Center = ViewportSize * 0.5f;
 
     float MaxFOVNormalized = MaxFOV / 90.0f;
-    float RadiusPixels = MaxFOVNormalized * (ViewportSize.Y * 0.5f);
+    float RadiusPixels = static_cast<float>(MaxFOVNormalized * (ViewportSize.Y * 0.5f));
 
     // Draw using ImGui (pixel radius)
-    ImGui::GetBackgroundDrawList()->AddCircle(ImVec2(Center.X, Center.Y), RadiusPixels, IM_COL32(255, 0, 0, 255), 64, Thickness);
-}
-
-void Utils::DrawSnapLine(FVector TargetPos, float Thickness = 2.0f)
-{
-    FVector2D ScreenPos;
-
-    if (!GVars.PlayerController->ProjectWorldLocationToScreen(TargetPos, &ScreenPos, true))
-        return;
-
-    ImGui::GetBackgroundDrawList()->AddLine(ImVec2(GVars.ScreenSize.x / 2, GVars.ScreenSize.y / 2), ImVec2(ScreenPos.X, ScreenPos.Y), IM_COL32(255, 255, 255, 255), Thickness);
-    ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(ScreenPos.X, ScreenPos.Y), 2.0f, IM_COL32(0, 255, 0, 255));
+    float cX = static_cast<float>(Center.X);
+    float cY = static_cast<float>(Center.Y);
+    ImGui::GetBackgroundDrawList()->AddCircle(ImVec2(cX, cY), RadiusPixels, IM_COL32(255, 0, 0, 255), 64, Thickness);
 }
 
 void Utils::Error(std::string msg)
@@ -354,7 +304,7 @@ ACharacter* Utils::GetNearestCharacter(ETeam Team)
             continue;
         FVector PlayerLocation = GVars.ReadyOrNotChar->K2_GetActorLocation();
         FVector TargetLocation = ReadyOrNotChar->K2_GetActorLocation();
-        float Distance = PlayerLocation.GetDistanceTo(TargetLocation);
+        float Distance = static_cast<float>(PlayerLocation.GetDistanceTo(TargetLocation));
         if (Distance < NearestDistance)
         {
             NearestDistance = Distance;

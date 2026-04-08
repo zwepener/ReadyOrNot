@@ -87,9 +87,8 @@ struct Utils
 	static unsigned ConvertImVec4toU32(ImVec4 Color);
 	static void PrintActors(const char* Exclude);
 	static FRotator VectorToRotation(const FVector& Vec);
-	static AActor* GetBestTarget(APlayerController* ViewPoint, bool TargetCivs, bool TargetArrested, bool TargetSurrendered, bool TargetDead, float MaxFOV, bool RequiresLOS, std::string TargetBone, bool TargetAll);
+	static AActor* GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::string TargetBone);
 	static void DrawFOV(float MaxFOV, float Thickness);
-	static void DrawSnapLine(FVector TargetPos, float Thickness);
 	static FVector FRotatorToVector(const FRotator& Rot);
 	static PlayerCheatData& GetPlayerCheats(APlayerCharacter* Player);
 	static bool IsValidActor(AActor* Actor);
@@ -207,12 +206,12 @@ struct Variables
 
 static inline float Dot3(const FVector& A, const FVector& B)
 {
-	return A.X * B.X + A.Y * B.Y + A.Z * B.Z;
+	return static_cast<float>(A.X * B.X + A.Y * B.Y + A.Z * B.Z);
 }
 
 static inline float Length3(const FVector& V)
 {
-	return sqrtf(V.X * V.X + V.Y * V.Y + V.Z * V.Z);
+	return sqrtf(static_cast<float>(V.X * V.X + V.Y * V.Y + V.Z * V.Z));
 }
 
 static inline FVector Normalize(const FVector& V)
@@ -244,8 +243,8 @@ static inline void ClampRotator(FRotator& R)
 
 static inline FVector ForwardFromRot(const FRotator& Rot)
 {
-	float PitchRad = Rot.Pitch * (3.1415926535f / 180.0f);
-	float YawRad = Rot.Yaw * (3.1415926535f / 180.0f);
+	float PitchRad = static_cast<float>(Rot.Pitch * (3.1415926535f / 180.0f));
+	float YawRad = static_cast<float>(Rot.Yaw * (3.1415926535f / 180.0f));
 	float CP = cosf(PitchRad);
 	return FVector{
 		cosf(YawRad) * CP,

@@ -6,8 +6,7 @@
 #include "Cheats.h"
 #include "Utils.h"
 
-#include "SDK/Engine_classes.hpp"
-//#include "SDK/ReadyOrNot_classes.hpp"
+#include <SDK.hpp>
 
 using namespace SDK;
 
@@ -58,7 +57,6 @@ void Cheats::PenetrateWalls()
 	Gun->CurrentAmmoType.PenetrationDistance = 100000;
 	Gun->CurrentAmmoType.PenetrationLevel = 10;
 	Gun->PenetrationDistance = 10000; // Move this
-
 }
 
 void Cheats::AddAutoFire()
@@ -208,21 +206,6 @@ void Cheats::RemoveRecoil()
 	Character->RecoilSpeed = 0.0f;
 }
 
-void Cheats::SetPlayerSpeed()
-{
-	if (!GVars.ReadyOrNotChar || !GVars.PlayerController) return;
-
-	APlayerCharacter* PlayerChar = reinterpret_cast<APlayerCharacter*>(GVars.ReadyOrNotChar);
-
-	if (PlayerChar)
-	{
-		if (GVars.PlayerController->HasAuthority())
-			PlayerChar->Server_SetWalkSpeed(240.0f * CVars.Speed, 240.0f * CVars.Speed); // 240 is default walk speed
-		else
-			PlayerChar->Client_SetWalkSpeed(240.0f * CVars.Speed, 240.0f * CVars.Speed); // 240 is default walk speed
-	}
-}
-
 void Cheats::AddMag()
 {
 	if (!GVars.ReadyOrNotChar || !GVars.PlayerController || !GVars.PlayerController->HasAuthority()) 
@@ -231,7 +214,7 @@ void Cheats::AddMag()
 	auto* Gun = GVars.ReadyOrNotChar->GetEquippedWeapon();
 	if (!Gun) return;
 
-	FMagazine NewMag;
+	FMagazine NewMag{};
 	NewMag.Ammo = Gun->MagazineCountDefault;
 	NewMag.AmmoType = 1;
 	Gun->Server_AddMagazine(NewMag);
@@ -292,32 +275,6 @@ void Cheats::KillAll(ETeam Team)
 	}
 }
 
-void Cheats::DrawReticle()
-{
-	if (!CVars.Reticle) return;
-	if (!GVars.ReadyOrNotChar) return;
-
-	if (MiscSettings.ReticleWhenThrowing && !reinterpret_cast<APlayerCharacter*>(GVars.ReadyOrNotChar)->bQuickThrowing) 
-		return;
-
-	if (MiscSettings.CrossReticle)
-	{
-		ImGui::GetBackgroundDrawList()->AddLine(
-			ImVec2((GVars.ScreenSize.x / 2 + MiscSettings.ReticlePosition.x) - 5, GVars.ScreenSize.y / 2 + MiscSettings.ReticlePosition.y),
-			ImVec2((GVars.ScreenSize.x / 2 + MiscSettings.ReticlePosition.x) + 5, GVars.ScreenSize.y / 2 + MiscSettings.ReticlePosition.y), Utils::ConvertImVec4toU32(MiscSettings.ReticleColor));
-		ImGui::GetBackgroundDrawList()->AddLine(
-			ImVec2(GVars.ScreenSize.x / 2 + MiscSettings.ReticlePosition.x, (GVars.ScreenSize.y / 2 + MiscSettings.ReticlePosition.y) - 5),
-			ImVec2(GVars.ScreenSize.x / 2 + MiscSettings.ReticlePosition.x, (GVars.ScreenSize.y / 2 + MiscSettings.ReticlePosition.y) + 5), Utils::ConvertImVec4toU32(MiscSettings.ReticleColor));
-	}
-	else
-	{
-		ImGui::GetBackgroundDrawList()->AddCircleFilled(
-			ImVec2(GVars.ScreenSize.x / 2 + MiscSettings.ReticlePosition.x, GVars.ScreenSize.y / 2 + MiscSettings.ReticlePosition.y),
-			MiscSettings.ReticleSize,
-			Utils::ConvertImVec4toU32(MiscSettings.ReticleColor));
-	}
-}
-
 void Cheats::GetAllEvidence()
 {
 	if (!GVars.Level || !GVars.ReadyOrNotChar) return;
@@ -351,60 +308,13 @@ void Cheats::GetAllEvidence()
 	}
 }
 
-void Cheats::TriggerBot()
-{
-	if (!CVars.TriggerBot) return;
-	if (!GVars.PlayerController || !GVars.ReadyOrNotChar || !GVars.ReadyOrNotChar->GetEquippedWeapon()) return;
-
-	FHitResult HitResult;
-
-	if (UKismetSystemLibrary::LineTraceSingle(
-		GVars.World,
-		GVars.PlayerController->PlayerCameraManager->GetCameraLocation(),
-		GVars.PlayerController->PlayerCameraManager->GetCameraLocation() + (GVars.PlayerController->PlayerCameraManager->GetActorForwardVector() * 10000.0f),
-		ETraceTypeQuery::TraceTypeQuery1,
-		false,
-		TArray<AActor*>(),
-		EDrawDebugTrace::ForDuration,
-		&HitResult,
-		true,
-		FLinearColor(255, 0, 0, 255),
-		FLinearColor(255, 255, 255, 255),
-		5.0f
-	))
-	{
-		if (HitResult.bBlockingHit && HitResult.HitObjectHandle.Actor.Get())
-		{
-			AActor* HitActor = HitResult.HitObjectHandle.Actor.Get();
-			if (HitActor && (HitActor->IsA(ASuspectCharacter::StaticClass()) || MiscSettings.TriggerBotTargetsCivilians && HitActor->IsA(ACivilianCharacter::StaticClass())))
-			{
-				if (reinterpret_cast<AReadyOrNotCharacter*>(HitActor)->IsDeadOrUnconscious() || reinterpret_cast<AReadyOrNotCharacter*>(HitActor)->IsIncapacitated() || reinterpret_cast<AReadyOrNotCharacter*>(HitActor)->IsArrestedOrSurrendered())
-					return;
-
-				if (MiscSettings.TriggerBotUsesSilentAim)
-				{
-					GVars.ReadyOrNotChar->GetEquippedWeapon()->OnFire(FRotator(), HitResult.ImpactPoint);
-					return;
-				}
-				else
-				{
-					GVars.ReadyOrNotChar->GetEquippedWeapon()->OnFire(
-						GVars.PlayerController->PlayerCameraManager->GetCameraRotation(), // Direction: if we don't set this the bullet just chills
-						GVars.PlayerController->PlayerCameraManager->GetCameraLocation()); // Start location
-					return;
-				}
-			}
-		}
-	}
-}
-
 void Cheats::RenderEnabledOptions()
 {
 	if (!CVars.RenderOptions) return;
-	float Hue = fmodf(ImGui::GetTime() * 0.2f, 1.0f); // cycles every 5s
+	float Hue = fmodf(static_cast<float>(ImGui::GetTime() * 0.2f), 1.0f); // cycles every 5s
 	ImVec4 Color = ImColor::HSV(Hue, 1.f, 1.f);
 
-	ImGui::SetNextWindowBgAlpha(0.3);
+	ImGui::SetNextWindowBgAlpha(0.3f);
 	ImGui::Begin("Enabled Options", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoTitleBar);
 
 	ImGui::SetWindowPos(ImVec2(10, 30));
@@ -418,16 +328,6 @@ void Cheats::RenderEnabledOptions()
 		ImGui::TextColored(Color, "Aimbot");
 	if (CVars.ESP)
 		ImGui::TextColored(Color, "ESP");
-	if (CVars.SpeedEnabled)
-		ImGui::TextColored(Color, "Speed x%.1f", CVars.Speed);
-	if (CVars.SilentAim)
-		ImGui::TextColored(Color, "Silent Aim");
-	if (CVars.NoClip)
-		ImGui::TextColored(Color, "No Clip");
-	if (CVars.Reticle)
-		ImGui::TextColored(Color, "Reticle");
-	if (CVars.TriggerBot)
-		ImGui::TextColored(Color, "Trigger Bot");
 
 	CheatOptionsWindowSize = ImGui::GetWindowSize();
 
@@ -440,13 +340,6 @@ void Cheats::Lean()
 
 	GVars.ReadyOrNotChar->QuickLeanAmount = 100000.0f;
 	GVars.ReadyOrNotChar->QuickLeanIntensity = 1000000.0f;
-}
-
-void Cheats::ChangeFOV()
-{
-	if (!GVars.ReadyOrNotChar || !GVars.PlayerController) return;
-
-		GVars.PlayerController->FOV(CVars.FOV);
 }
 
 void Cheats::AutoWin()
@@ -524,10 +417,10 @@ void Cheats::ListPlayers()
 {
 	if (!GVars.GameState || !GVars.PlayerController || !GVars.Level) return;
 
-	float Hue = fmodf(ImGui::GetTime() * 0.2f, 1.0f); // cycles every 5s
+	float Hue = fmodf(static_cast<float>(ImGui::GetTime() * 0.2f), 1.0f); // cycles every 5s
 	ImVec4 Color = ImColor::HSV(Hue, 1.f, 1.f);
 
-	ImGui::SetNextWindowBgAlpha(0.3);
+	ImGui::SetNextWindowBgAlpha(0.3f);
 
 	ImGui::SetNextWindowPos(ImVec2(10, CheatOptionsWindowSize.y + 30));
 
@@ -615,21 +508,19 @@ void Cheats::SurrenderAll(ETeam Team)
 	if (Level) {
 		ActorsCopy = Level->Actors; // snapshot to prevent mid-iteration changes causing crashes
 		if (!ActorsCopy || ActorsCopy.Num() == 0) return;
-		if (ActorsCopy)
+		
+		for (AActor* Actor : ActorsCopy)
 		{
-			for (AActor* Actor : ActorsCopy)
+			if (!Actor || !Utils::IsValidActor(Actor)) continue;
+			if (Team == ETeam::TEAM_CIVILIAN && Actor->IsA(ACivilianCharacter::StaticClass()) || Team == ETeam::TEAM_SUSPECT && Actor->IsA(ASuspectCharacter::StaticClass()))
 			{
-				if (!Actor || !Utils::IsValidActor(Actor)) continue;
-				if (Team == ETeam::TEAM_CIVILIAN && Actor->IsA(ACivilianCharacter::StaticClass()) || Team == ETeam::TEAM_SUSPECT && Actor->IsA(ASuspectCharacter::StaticClass()))
-				{
-					AReadyOrNotCharacter* Char = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-					if (!Char) continue;
-					if (Char->IsArrestedOrSurrendered()) continue; // Can't re-surrender already surrendered civilians or it will crash
-					Char->OnRep_Surrendered();
-					Char->bSurrendered = true;
-					Char->bSurrenderComplete = true;
-					Char->OnRep_Surrendered();
-				}
+				AReadyOrNotCharacter* Char = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
+				if (!Char) continue;
+				if (Char->IsArrestedOrSurrendered()) continue; // Can't re-surrender already surrendered civilians or it will crash
+				Char->OnRep_Surrendered();
+				Char->bSurrendered = true;
+				Char->bSurrenderComplete = true;
+				Char->OnRep_Surrendered();
 			}
 		}
 	}
@@ -637,21 +528,22 @@ void Cheats::SurrenderAll(ETeam Team)
 
 void Cheats::AntiSway()
 {
-	if (GVars.ReadyOrNotChar && GVars.ReadyOrNotChar->GetEquippedWeapon())
+	SDK::ABaseMagazineWeapon* EquippedWeapon = nullptr;
+	if (GVars.ReadyOrNotChar && (EquippedWeapon = GVars.ReadyOrNotChar->GetEquippedWeapon()))
 	{
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobScaleH = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->DrawCameraShake = nullptr;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->bCalculateProcRecoil = false;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->InertiaDragStrafeRotation = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->InertiaDragStrafeLocation = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->InertiaDragAimLocation = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->InertiaDragAimRotation = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobScaleV = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobSpeedScaleH = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobSpeedScaleV = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobAmplitudeBaseSpeed = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobAmplitudeWalkScale = 0.0f;
-		GVars.ReadyOrNotChar->GetEquippedWeapon()->CameraBobAmplitudeSprintScale = 0.0f;
+		EquippedWeapon->CameraBobScaleH = 0.0f;
+		EquippedWeapon->DrawCameraShake = nullptr;
+		EquippedWeapon->bCalculateProcRecoil = false;
+		EquippedWeapon->InertiaDragStrafeRotation = 0.0f;
+		EquippedWeapon->InertiaDragStrafeLocation = 0.0f;
+		EquippedWeapon->InertiaDragAimLocation = 0.0f;
+		EquippedWeapon->InertiaDragAimRotation = 0.0f;
+		EquippedWeapon->CameraBobScaleV = 0.0f;
+		EquippedWeapon->CameraBobSpeedScaleH = 0.0f;
+		EquippedWeapon->CameraBobSpeedScaleV = 0.0f;
+		EquippedWeapon->CameraBobAmplitudeBaseSpeed = 0.0f;
+		EquippedWeapon->CameraBobAmplitudeWalkScale = 0.0f;
+		EquippedWeapon->CameraBobAmplitudeSprintScale = 0.0f;
 	}
 }
 
