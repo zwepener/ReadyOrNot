@@ -81,9 +81,6 @@ struct Cheats
 	static void GetAllEvidence();
 	static void Lean();
 	static void UnlockDoors();
-	//static void ChangeGameRenderSettings();
-	static void NoClipToggle();
-	//static void GoTo(FVector Location);
 	static void SurrenderAll(ETeam Team); // Surrender all of a specific team
 	static void AntiSway();
 	static void GiveAchievements();

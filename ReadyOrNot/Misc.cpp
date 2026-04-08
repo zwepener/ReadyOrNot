@@ -203,22 +203,6 @@ void Cheats::UnlockDoors()
 	}
 }
 
-void Cheats::NoClipToggle()
-{
-	if (!GVars.ReadyOrNotChar || !GVars.PlayerController)
-	{
-		Utils::Error("[ERROR]: NoClipToggle ; Invalid Player Character or Controller");
-		return;
-	}
-
-	GVars.ReadyOrNotChar->GetMovementComponent()->MovementState.bCanFly = true;
-	auto* RONMovementComponent = GVars.ReadyOrNotChar->CharacterMovement;
-	auto* RONCharacter = GVars.ReadyOrNotChar;
-
-	RONMovementComponent->SetMovementMode(EMovementMode::MOVE_Flying, 5);
-	RONCharacter->CapsuleComponent->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
-}
-
 void Cheats::SurrenderAll(ETeam Team)
 {
 	if (!GVars.Level) return;
