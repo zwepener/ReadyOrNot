@@ -26,7 +26,7 @@ namespace OfficialScore
                 if (Actor && Actor->IsA(SDK::AScoringManager::StaticClass()))
                 {
                     CachedManager = static_cast<SDK::AScoringManager*>(Actor);
-                    printf("[ForceOfficialScore] Found ScoringManager at %p\n", CachedManager);
+                    //printf("[ForceOfficialScore] Found ScoringManager at %p\n", CachedManager);
                     break;
                 }
             }
@@ -39,12 +39,12 @@ namespace OfficialScore
             if (!bStateInitialized) {
                 LastKnownOfficialState = bCurrent;
                 bStateInitialized = true;
-                printf("[ForceOfficialScore:Debug] Initial Official Score State: %s\n", bCurrent ? "TRUE" : "FALSE");
+                //printf("[ForceOfficialScore:Debug] Initial Official Score State: %s\n", bCurrent ? "TRUE" : "FALSE");
             }
             else if (bCurrent != LastKnownOfficialState) {
-                printf("[ForceOfficialScore:Debug] Official Score Changed: %s -> %s\n",
-                    LastKnownOfficialState ? "TRUE" : "FALSE",
-                    bCurrent ? "TRUE" : "FALSE");
+                //printf("[ForceOfficialScore:Debug] Official Score Changed: %s -> %s\n",
+                //    LastKnownOfficialState ? "TRUE" : "FALSE",
+                //    bCurrent ? "TRUE" : "FALSE");
                 LastKnownOfficialState = bCurrent;
             }
 
@@ -66,7 +66,7 @@ namespace OfficialScore
                 if (RonPC->bClientModded)
                 {
                     RonPC->bClientModded = false;
-                    printf("[ForceOfficialScore] Un-modded Local PlayerController\n");
+                    //printf("[ForceOfficialScore] Un-modded Local PlayerController\n");
                 }
             }
         }
@@ -82,7 +82,7 @@ namespace OfficialScore
             static SDK::AGameModeBase* LastGM = nullptr;
             if (GM != LastGM)
             {
-                printf("[ForceOfficialScore:Debug] AuthorityGameMode Class: %s\n", GM->Class->GetName().c_str());
+                //printf("[ForceOfficialScore:Debug] AuthorityGameMode Class: %s\n", GM->Class->GetName().c_str());
                 LastGM = GM;
             }
 
@@ -98,7 +98,7 @@ namespace OfficialScore
             if (Profile && Profile->bIsModded)
             {
                 Profile->bIsModded = false;
-                printf("[ForceOfficialScore] Un-modded Commander Profile\n");
+                //printf("[ForceOfficialScore] Un-modded Commander Profile\n");
             }
         }
     }
@@ -111,7 +111,7 @@ namespace OfficialScore
             if (GI->ModdedLevelDataAssets.Num() > 0)
             {
                 GI->ModdedLevelDataAssets.Clear();
-                printf("[ForceOfficialScore] Cleared ModdedLevelDataAssets\n");
+                //printf("[ForceOfficialScore] Cleared ModdedLevelDataAssets\n");
             }
         }
     }
