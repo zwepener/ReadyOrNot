@@ -124,12 +124,6 @@ FVector Utils::FRotatorToVector(const FRotator& Rot)
     ).GetNormalized(); // normalize just in case
 }
 
-// Helper function to get or create player cheat data
-PlayerCheatData& Utils::GetPlayerCheats(APlayerCharacter* Player)
-{
-    return PlayerCheatMap[Player];
-}
-
 bool Utils::IsValidActor(AActor* Actor)
 {
     if (!Actor) return false;

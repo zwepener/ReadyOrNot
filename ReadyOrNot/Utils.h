@@ -90,7 +90,6 @@ struct Utils
 	static AActor* GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::string TargetBone);
 	static void DrawFOV(float MaxFOV, float Thickness);
 	static FVector FRotatorToVector(const FRotator& Rot);
-	static PlayerCheatData& GetPlayerCheats(APlayerCharacter* Player);
 	static bool IsValidActor(AActor* Actor);
 	static float GetFOVFromScreenCoords(const ImVec2& ScreenLocation);
 	static ImVec2 FVector2DToImVec2(FVector2D Vector);
