@@ -199,8 +199,7 @@ AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::st
         if (!Actor || !Utils::IsValidActor(Actor))
             continue;
 
-        AReadyOrNotCharacter* ReadyOrNotChar;
-
+        AReadyOrNotCharacter* ReadyOrNotChar = nullptr;
         if (Actor->IsA(AReadyOrNotCharacter::StaticClass()))
         {
             ReadyOrNotChar = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
@@ -241,9 +240,8 @@ AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::st
             BestTarget = Actor;
         }
     }
-    if (BestTarget)
-        return BestTarget;
-    return nullptr;
+    
+    return BestTarget;
 }
 
 void Utils::DrawFOV(float MaxFOV, float Thickness = 1.0f)
