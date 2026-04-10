@@ -85,9 +85,6 @@
     <ClCompile Include="OfficialScore.cpp">
       <Filter>Source Files\Cheats</Filter>
     </ClCompile>
-    <ClCompile Include="ActorCache.cpp">
-      <Filter>Source Files\Misc</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Utils.h">
@@ -101,12 +98,6 @@
     </ClInclude>
     <ClInclude Include="OfficialScore.hpp">
       <Filter>Source Files\Cheats</Filter>
-    </ClInclude>
-    <ClInclude Include="LocalPlayer.hpp">
-      <Filter>Source Files\Utils</Filter>
-    </ClInclude>
-    <ClInclude Include="ActorCache.hpp">
-      <Filter>Source Files\Misc</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
