@@ -250,9 +250,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 			if (ImGui::BeginTabItem("World"))
 			{
-				if (ImGui::Button("Collect All Evidence"))
-					Cheats::GetAllEvidence();
-
 				if (ImGui::Button("Unlock All Doors"))
 					Cheats::UnlockDoors();
 				HostOnlyTooltip();
