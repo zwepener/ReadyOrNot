@@ -8,7 +8,6 @@ using tProcessEvent = void(*)(UObject*, UFunction*, void*);
 tProcessEvent oProcessEvent = nullptr;
 
 std::unordered_set<SDK::UFunction*> MultitoolFuncCache;
-//SDK::UFunction* BaseMultitoolFunc = nullptr;
 static bool IsMultitoolUseTimeFunc(SDK::UFunction* Function)
 {
 	if (MultitoolFuncCache.count(Function))
@@ -20,13 +19,6 @@ static bool IsMultitoolUseTimeFunc(SDK::UFunction* Function)
 	{
 		return false;
 	}
-
-	/*if (!BaseMultitoolFunc)
-	{
-		SDK::UClass* IfaceClass = SDK::UObject::FindClassFast("CanUseMultitoolOn");
-		if (IfaceClass)
-			BaseMultitoolFunc = IfaceClass->GetFunction("CanUseMultitoolOn", "GetMultitoolUseTime");
-	}*/
 
 	MultitoolFuncCache.insert(Function);
 	return true;
@@ -78,9 +70,6 @@ static void hkProcessEvent(UObject* Object, UFunction* Function, void* Params)
 			}
 		}
 	}
-
-	// Call original
-	//oProcessEvent(Object, Function, Params);
 }
 
 bool Hooks::HookProcessEvent()
