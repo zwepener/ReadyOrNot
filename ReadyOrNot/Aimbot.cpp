@@ -15,7 +15,7 @@ void Cheats::Aimbot()
 
 	if (AimbotSettings.RequireKeyHeld && !AimbotKeyDown) return;
 
-	auto BestTarget = Utils::GetBestTargetV2(
+	auto BestTarget = Utils::GetBestTarget(
 		AimbotSettings.MaxFOV,
 		TextVars.AimbotBone
 	);
