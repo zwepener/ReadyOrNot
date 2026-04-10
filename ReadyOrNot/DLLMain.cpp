@@ -289,9 +289,9 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				{
 					ImGui::SliderFloat("Aimbot FOV", &AimbotSettings.MaxFOV, 0.01f, 180.0f, "%.1f");
 
-					ImGui::SliderFloat("Max Distance", &AimbotSettings.MaxDistance, 0.0f, 300.0f, "%.1f");
+					ImGui::SliderFloat("Min Distance", &AimbotSettings.MinDistance, 0.0f, 100.0f, "%.1f");
 
-					ImGui::SliderFloat("Minimum Distance", &AimbotSettings.MinDistance, 0.0f, 100.0f, "%.1f");
+					ImGui::SliderFloat("Max Distance", &AimbotSettings.MaxDistance, 0.0f, 300.0f, "%.1f");
 
 					ImGui::Checkbox("Draw FOV", &AimbotSettings.DrawFOV);
 
