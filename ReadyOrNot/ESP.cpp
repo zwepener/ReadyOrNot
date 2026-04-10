@@ -128,13 +128,13 @@ BonePair CivilianSkeletonBones[] = {
 int32 ViewportX = 0;
 int32 ViewportY = 0;
 
-std::unordered_map<EActorCategory, unsigned> ColorMap = {
+static const std::unordered_map<EActorCategory, unsigned> ColorMap = {
     {EActorCategory::Player, Utils::ConvertImVec4toU32(ESPSettings.TeamColor)},
     {EActorCategory::Suspect, Utils::ConvertImVec4toU32(ESPSettings.SuspectColor)},
     {EActorCategory::Civilian, Utils::ConvertImVec4toU32(ESPSettings.CivilianColor)},
     {EActorCategory::Unknown, IM_COL32(255, 255, 255, 255)}
 };
-auto RenderColor = ColorMap[EActorCategory::Unknown];
+auto RenderColor = ColorMap.at(EActorCategory::Unknown);
 
 static void ObjectiveESP(APlayerController* PlayerController, AReportableActor* Actor)
 {
@@ -182,7 +182,7 @@ static void CharacterESP(APlayerController* PlayerController, AReadyOrNotCharact
 
     bool unreported = Actor->IsDeadOrUnconscious() || Actor->IsIncapacitated() || Actor->IsArrestedOrSurrendered() || Actor->bIsBeingArrested;
     if (unreported) RenderColor = RenderColor = Utils::ConvertImVec4toU32(ESPSettings.UnreportedColor);
-    else RenderColor = ColorMap[ActorCategory];
+    else RenderColor = ColorMap.at(ActorCategory);
     
     bool bIsSuspect = ActorCategory == EActorCategory::Suspect;
     bool bMeshPass = Mesh->GetBoneName(45).ToString() == "Head";
