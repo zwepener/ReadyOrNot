@@ -511,8 +511,9 @@ static DWORD MainThread(HMODULE hModule)
 
 	Hooks::HookProcessEvent();
 
-	while (!Cleaning.load())
+	while (!Cleaning.load()) {
 		Sleep(100);
+	}
 	
 	Cleanup(hModule);
 

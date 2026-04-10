@@ -12,6 +12,16 @@
 #include <vcruntime_string.h>
 #include <algorithm>
 
+enum class EActorCategory {
+    Player,
+    Suspect,
+    Civilian,
+    BaseTrap,
+    DoorTrap,
+    Objective,
+    Unknown
+};
+
 struct BonePair { int Parent; int Child; };
 BonePair SuspectSkeletonBones_1[] = {
     {50, 51}, // neck_1 -> Head
@@ -115,134 +125,148 @@ BonePair CivilianSkeletonBones[] = {
     {100, 103}, // calf_RI -> foot_RI
 };
 
-bool IsSuspect = false;
-bool IsPlayer = false;
 int32 ViewportX = 0;
 int32 ViewportY = 0;
 
-auto RenderColor = IM_COL32(255, 255, 255, 255);
+std::unordered_map<EActorCategory, unsigned> ColorMap = {
+    {EActorCategory::Player, Utils::ConvertImVec4toU32(ESPSettings.TeamColor)},
+    {EActorCategory::Suspect, Utils::ConvertImVec4toU32(ESPSettings.SuspectColor)},
+    {EActorCategory::Civilian, Utils::ConvertImVec4toU32(ESPSettings.CivilianColor)},
+    {EActorCategory::Unknown, IM_COL32(255, 255, 255, 255)}
+};
+auto RenderColor = ColorMap[EActorCategory::Unknown];
+
+static void ObjectiveESP(APlayerController* PlayerController, AReportableActor* Actor)
+{
+    if (Actor->bHasBeenReported) return;
+
+    FVector2D ObjectiveScreen{};
+    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ObjectiveScreen, true))
+    {
+        float osX = static_cast<float>(ObjectiveScreen.X);
+        float osY = static_cast<float>(ObjectiveScreen.Y);
+		ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(osX, osY), 3, Colors::Gray);
+		ImGui::GetBackgroundDrawList()->AddText(ImVec2(osX + 5, osY - 5), Colors::Gray, Actor->ReportableName.ToString().c_str());
+    }
+}
+
+static void BaseTrapESP(APlayerController* PlayerController, ATrapActor* Actor)
+{
+    if (Actor->TrapStatus != ETrapState::TS_Live) return;
+
+    FVector2D TrapScreen{};
+    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &TrapScreen, true))
+    {
+        float tsX = static_cast<float>(TrapScreen.X);
+        float tsY = static_cast<float>(TrapScreen.Y);
+        ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(tsX, tsY), 3, Colors::Red);
+        ImGui::GetBackgroundDrawList()->AddText(ImVec2(tsX + 5, tsY - 5), Colors::Red, "Trap");
+    }
+}
+
+static void CharacterESP(APlayerController* PlayerController, AReadyOrNotCharacter* Actor, const EActorCategory ActorCategory)
+{
+    if (Actor->bHasBeenReported) return;
+
+    switch (ActorCategory) {
+    case EActorCategory::Player:
+    case EActorCategory::Suspect:
+    case EActorCategory::Civilian:
+        break;
+    default:
+        return;
+    }
+
+    USkeletalMeshComponent* Mesh = Actor->Mesh;
+    if (!Mesh) return;
+
+    bool unreported = Actor->IsDeadOrUnconscious() || Actor->IsIncapacitated() || Actor->IsArrestedOrSurrendered() || Actor->bIsBeingArrested;
+    if (unreported) RenderColor = RenderColor = Utils::ConvertImVec4toU32(ESPSettings.UnreportedColor);
+    else RenderColor = ColorMap[ActorCategory];
+    
+    bool bIsSuspect = ActorCategory == EActorCategory::Suspect;
+    bool bMeshPass = Mesh->GetBoneName(45).ToString() == "Head";
+    if (!bIsSuspect && bMeshPass)
+    {
+        memcpy(CivilianSkeletonBones, CivilianSkeletonBones_2, sizeof(CivilianSkeletonBones_2));
+    }
+    else
+        memcpy(CivilianSkeletonBones, CivilianSkeletonBones_1, sizeof(CivilianSkeletonBones_1));
+
+    if (bIsSuspect && bMeshPass)
+    {
+        memcpy(SuspectSkeletonBones, SuspectSkeletonBones_2, sizeof(SuspectSkeletonBones_2));
+    }
+    else
+        memcpy(SuspectSkeletonBones, SuspectSkeletonBones_1, sizeof(SuspectSkeletonBones_1));
+
+    std::vector<FVector2D> BonePositions{};
+    for (auto& pair : bIsSuspect ? SuspectSkeletonBones : CivilianSkeletonBones)
+    {
+        FName ParentName = Mesh->GetBoneName(pair.Parent);
+        FName ChildName = Mesh->GetBoneName(pair.Child);
+
+        FVector ParentPos = Mesh->GetBoneTransform(ParentName, ERelativeTransformSpace::RTS_World).Translation;
+        FVector ChildPos = Mesh->GetBoneTransform(ChildName, ERelativeTransformSpace::RTS_World).Translation;
+        FVector2D ParentScreen{}, ChildScreen{}, ActorScreen{};
+
+        if (GVars.PlayerController->ProjectWorldLocationToScreen(ParentPos, &ParentScreen, true) &&
+            GVars.PlayerController->ProjectWorldLocationToScreen(ChildPos, &ChildScreen, true))
+        {
+            GVars.PlayerController->GetViewportSize(&ViewportX, &ViewportY);
+            if (ParentScreen.X == 0.0f && ParentScreen.Y == 0.0f or ParentScreen.X > ViewportX or ParentScreen.Y > ViewportY) continue;
+            ImGui::GetBackgroundDrawList()->AddLine(
+                ImVec2(static_cast<float>(ParentScreen.X), static_cast<float>(ParentScreen.Y)),
+                ImVec2(static_cast<float>(ChildScreen.X), static_cast<float>(ChildScreen.Y)),
+                RenderColor,
+                1.5f
+            );
+        }
+    }
+}
 
 void Cheats::RenderESP()
 {
-	if (!CVars.ESP) return;
-    if (!GVars.PlayerController || !GVars.Level) return;
+    if (!GVars.PlayerController || !GVars.Level || !GVars.GameState) return;
+    auto* PlayerController = GVars.PlayerController;
 
-    ULevel* Level = GVars.Level;
-    if (!Level) return; 
-
-	if (ESPSettings.ShowObjectives && GVars.GameState)
-	{
-		AReadyOrNotGameState* GameState = GVars.GameState;
-		if (!GameState) return;
-
-        TArray<AReportableActor*> AllReportableActors = GameState->AllReportableActors;
-        for (AReportableActor* ReportableActor : AllReportableActors)
-		{
-	        if (!ReportableActor || !Utils::IsValidActor(ReportableActor) || !ReportableActor->bReportableEnabled) continue;
-
-            FVector2D ObjectiveScreen;
-            
-            if (GVars.PlayerController->ProjectWorldLocationToScreen(ReportableActor->K2_GetActorLocation(), &ObjectiveScreen, true))
-            {
-                float osX = static_cast<float>(ObjectiveScreen.X);
-                float osY = static_cast<float>(ObjectiveScreen.Y);
-		        ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(osX, osY), 3, Colors::Gray);
-				ImGui::GetBackgroundDrawList()->AddText(ImVec2(osX + 5, osY - 5), Colors::Gray, ReportableActor->ReportableName.ToString().c_str());
-            }
-	    }
-	}
-
-	TArray<AActor*> ActorsCopy = Level->Actors; // snapshot to prevent mid-iteration changes causing crashes
-    for (AActor* Actor : ActorsCopy)
-    {
-    	if (!Actor) continue;
-
-        if (ESPSettings.ShowTraps)
+    if (ESPSettings.ShowObjectives) {
+        auto Actors = GVars.GameState->AllReportableActors;
+        for (auto* Actor : Actors)
         {
-	        FVector2D TrapScreen;
-
-        	if (Actor->IsA(ATrapActor::StaticClass()) && GVars.PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &TrapScreen, true))
-        	{
-                auto* Trap = static_cast<ATrapActor*>(Actor);
-                if (!Trap || Trap->TrapStatus == ETrapState::TS_Disabled) continue;
-
-                float tsX = static_cast<float>(TrapScreen.X);
-                float tsY = static_cast<float>(TrapScreen.Y);
-        		ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(tsX, tsY), 3, Colors::Red);
-        		ImGui::GetBackgroundDrawList()->AddText(ImVec2(tsX + 5, tsY - 5), Colors::Red, "Trap");
-        		continue;
-        	}
+            if (!Utils::IsValidActor(Actor)) continue;
+            ObjectiveESP(PlayerController, Actor);
         }
+    }
 
-        IsPlayer = Actor->IsA(APlayerCharacter::StaticClass());
-        IsSuspect = Actor->IsA(ASuspectCharacter::StaticClass());
+    auto Actors = GVars.Level->Actors;
+    for (auto* A : Actors) {
+        if (!Utils::IsValidActor(A)) continue;
 
-        if (!IsPlayer && !IsSuspect && !Actor->IsA(ACivilianCharacter::StaticClass())) continue;
-
-        auto* TargetActor = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-        if (!TargetActor) continue;
-
-        if (GVars.ReadyOrNotChar && GVars.ReadyOrNotChar == TargetActor) continue;
-
-        if (TargetActor->bHasBeenReported) continue;
-
-        if (IsSuspect) RenderColor = Utils::ConvertImVec4toU32(ESPSettings.SuspectColor);
-        else if (IsPlayer) RenderColor = Utils::ConvertImVec4toU32(ESPSettings.TeamColor);
-		else RenderColor = Utils::ConvertImVec4toU32(ESPSettings.CivilianColor);
-
-        bool unreported = TargetActor->IsDeadOrUnconscious() || TargetActor->IsIncapacitated() || TargetActor->IsArrestedOrSurrendered() || TargetActor->bIsBeingArrested;
-        if (unreported) RenderColor = Utils::ConvertImVec4toU32(ESPSettings.UnreportedColor);
-
-        USkeletalMeshComponent* Mesh = TargetActor->Mesh;
-        if (!Mesh) continue;
-
-        if (!IsSuspect && Mesh->GetBoneName(45).ToString() == "Head")
-        {
-            memcpy(CivilianSkeletonBones, CivilianSkeletonBones_2, sizeof(CivilianSkeletonBones_2));
+        /*if (A->IsA(ATrapActorAttachedToDoor::StaticClass())) {
+            if (!ESPSettings.ShowTraps) continue;
+            auto* Actor = static_cast<ATrapActorAttachedToDoor*>(A);
+            BaseTrapESP(PlayerController, Actor);
         }
-        else
-            memcpy(CivilianSkeletonBones, CivilianSkeletonBones_1, sizeof(CivilianSkeletonBones_1));
-
-        if (IsSuspect && Mesh->GetBoneName(45).ToString() == "Head")
-        {
-            memcpy(SuspectSkeletonBones, SuspectSkeletonBones_2, sizeof(SuspectSkeletonBones_2));
+        else */if (A->IsA(ATrapActor::StaticClass())) {
+            if (!ESPSettings.ShowTraps) continue;
+            auto* Actor = static_cast<ATrapActor*>(A);
+            BaseTrapESP(PlayerController, Actor);
         }
-        else
-            memcpy(SuspectSkeletonBones, SuspectSkeletonBones_1, sizeof(SuspectSkeletonBones_1));
-
-        std::vector<FVector2D> BonePositions = {};
-
-        bool bShowTeam = ESPSettings.ShowTeam && IsPlayer && TargetActor && TargetActor->PlayerState && TargetActor->PlayerState->GetPlayerName();
-        for (auto& pair : IsSuspect ? SuspectSkeletonBones : CivilianSkeletonBones)
-        {
-            FName ParentName = Mesh->GetBoneName(pair.Parent);
-			FName ChildName = Mesh->GetBoneName(pair.Child);
-
-            FVector ParentPos = Mesh->GetBoneTransform(ParentName, ERelativeTransformSpace::RTS_World).Translation;
-            FVector ChildPos = Mesh->GetBoneTransform(ChildName, ERelativeTransformSpace::RTS_World).Translation;
-            FVector2D ParentScreen, ChildScreen, ActorScreen;
-
-            if (GVars.PlayerController->ProjectWorldLocationToScreen(ParentPos, &ParentScreen, true) &&
-                GVars.PlayerController->ProjectWorldLocationToScreen(ChildPos, &ChildScreen, true))
-            {
-                GVars.PlayerController->GetViewportSize(&ViewportX, &ViewportY);
-                if (ParentScreen.X == 0.0f && ParentScreen.Y == 0.0f or ParentScreen.X > ViewportX or ParentScreen.Y > ViewportY) continue;
-                ImGui::GetBackgroundDrawList()->AddLine(
-                    ImVec2(static_cast<float>(ParentScreen.X), static_cast<float>(ParentScreen.Y)),
-                    ImVec2(static_cast<float>(ChildScreen.X), static_cast<float>(ChildScreen.Y)),
-                    RenderColor,
-                    1.5f
-                );
+        else if (A->IsA(AReadyOrNotCharacter::StaticClass())) {
+            auto Category = EActorCategory::Unknown;
+            if (A->IsA(ABasePlayer_C::StaticClass())) {
+                if (!ESPSettings.ShowTeam || A == GVars.ReadyOrNotChar) continue;
+                Category = EActorCategory::Player;
             }
-
-            if (bShowTeam && GVars.PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ActorScreen, true))
-            {
-                ImGui::GetBackgroundDrawList()->AddText(
-                    ImVec2(static_cast<float>(ActorScreen.X), static_cast<float>(ActorScreen.Y + 50)),
-                    RenderColor,
-                    TargetActor->PlayerState->GetPlayerName().ToString().c_str()
-                );
+            else if (A->IsA(ASuspectCharacter::StaticClass())) {
+                Category = EActorCategory::Suspect;
             }
+            else if (A->IsA(ACivilianCharacter::StaticClass())) {
+                Category = EActorCategory::Civilian;
+            }
+            auto* Actor = static_cast<AReadyOrNotCharacter*>(A);
+            CharacterESP(PlayerController, Actor, Category);
         }
     }
 }

@@ -91,13 +91,13 @@ struct Utils
 	static void DrawFOV(float MaxFOV, float Thickness);
 	static FVector FRotatorToVector(const FRotator& Rot);
 	static bool IsValidActor(AActor* Actor);
+	static bool IsValidComponent(UActorComponent* Component);
 	static float GetFOVFromScreenCoords(const ImVec2& ScreenLocation);
 	static ImVec2 FVector2DToImVec2(FVector2D Vector);
 	static FRotator GetRotationToTarget(const FVector& Start, const FVector& Target);
 	static FVector2D ImVec2ToFVector2D(ImVec2 Vector);
 	static ACharacter* GetNearestCharacter(ETeam Team);
 	static void Error(std::string msg);
-
 };
 
 struct Variables
@@ -130,7 +130,7 @@ struct Variables
 			this->Pawn = nullptr;
 			this->Character = nullptr;
 			this->ReadyOrNotChar = nullptr;
-			this->World = Utils::GetWorldSafe();
+			this->World = UWorld::GetWorld();
 			if (this->World && this->World->GameState && this->World->GameState->IsA(AReadyOrNotGameState::StaticClass()))
 				this->GameState = this->World ? static_cast<AReadyOrNotGameState*>(this->World->GameState) : nullptr;
 			else
@@ -173,7 +173,7 @@ struct Variables
 		}
 
 		// Update World
-		UWorld* currentWorld = Utils::GetWorldSafe();
+		UWorld* currentWorld = UWorld::GetWorld();
 		if (this->World != currentWorld) {
 			this->World = currentWorld;
 			this->Level = nullptr; // Reset Level when World changes

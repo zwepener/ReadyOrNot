@@ -34,42 +34,48 @@ UWorld* Utils::GetWorldSafe()
     return World;
 }
 
-// can return nullptr
 APlayerController* Utils::GetPlayerController()
 {
-    int i = 0;
-	APlayerController* PlayerController = nullptr;
+    const uint16 MAX_TRIES = 50;
+    const uint16 TIMEOUT_MS = 2000;
 
-    while (i < 50) {
-        i++;
-        UWorld* World = GetWorldSafe();
-        if (!World) return nullptr; // Error already logged in GetWorldSafe
-        UGameInstance* GameInstance = World->OwningGameInstance;
+    const uint16 TRY_INTERVAL_MS = static_cast<uint16>(TIMEOUT_MS / MAX_TRIES);
+
+	APlayerController* PlayerController = nullptr;
+    for (int i = 0; i < 50; i++) {
+        auto* World = UWorld::GetWorld();
+        if (!World) return nullptr;
+
+        auto* GameInstance = World->OwningGameInstance;
         if (!GameInstance) {
             //printf("[Error] GameInstance not found!\n");
-            Sleep(50);
+            Sleep(TRY_INTERVAL_MS);
             continue;
         }
+
         if (GameInstance->LocalPlayers.Num() <= 0) {
             //printf("[Error] No LocalPlayers in GameInstance!\n");
-            Sleep(50);
+            Sleep(TRY_INTERVAL_MS);
 			continue;
         }
-        ULocalPlayer* LocalPlayer = GameInstance->LocalPlayers[0];
+
+        auto* LocalPlayer = GameInstance->LocalPlayers[0];
         if (!LocalPlayer) {
             //printf("[Error] LocalPlayer is null!\n");
-            Sleep(50);
+            Sleep(TRY_INTERVAL_MS);
 			continue;
         }
+
         PlayerController = LocalPlayer->PlayerController;
         if (!PlayerController) {
             //printf("[Error] PlayerController not found!\n");
-            Sleep(50);
+            Sleep(TRY_INTERVAL_MS);
 			continue;
         }
+
+        break;
     }
-    if (!Utils::IsValidActor(PlayerController)) return nullptr;
-    return PlayerController;
+    return Utils::IsValidActor(PlayerController) ? PlayerController : nullptr;
 }
 
 unsigned Utils::ConvertImVec4toU32(ImVec4 Color)
@@ -124,17 +130,21 @@ FVector Utils::FRotatorToVector(const FRotator& Rot)
     ).GetNormalized(); // normalize just in case
 }
 
+bool Utils::IsValidComponent(UActorComponent* Component) {
+    return Component && Component->bIsActive && !Component->IsDefaultObject();
+}
+
 bool Utils::IsValidActor(AActor* Actor)
 {
     if (!Actor) return false;
+
+    //if (!IsValidComponent(Actor->RootComponent)) return false;
 
     if (!UKismetSystemLibrary::IsValid(Actor)) return false;
 
     if (!Actor->Class) return false;
 
     if (!Actor->GetLevel()) return false;
-
-    if (Actor->IsActorBeingDestroyed()) return false;
 
 	if (!Actor->VTable) return false;
 

@@ -141,6 +141,7 @@
     <ClCompile Include="..\GameSDK\SDK\CoreUObject_functions.cpp" />
     <ClCompile Include="..\GameSDK\SDK\Engine_functions.cpp" />
     <ClCompile Include="..\GameSDK\SDK\ReadyOrNot_functions.cpp" />
+    <ClCompile Include="ActorCache.cpp" />
     <ClCompile Include="Aimbot.cpp" />
     <ClCompile Include="DLLMain.cpp" />
     <ClCompile Include="ESP.cpp" />
@@ -159,8 +160,10 @@
     <ClCompile Include="Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ActorCache.hpp" />
     <ClInclude Include="Cheats.h" />
     <ClInclude Include="Engine.h" />
+    <ClInclude Include="LocalPlayer.hpp" />
     <ClInclude Include="OfficialScore.hpp" />
     <ClInclude Include="Utils.h" />
   </ItemGroup>
