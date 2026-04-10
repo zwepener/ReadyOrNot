@@ -2,8 +2,6 @@
 
 #include <unordered_set>
 
-void** vTable = nullptr;
-
 using tProcessEvent = void(*)(UObject*, UFunction*, void*);
 tProcessEvent oProcessEvent = nullptr;
 
