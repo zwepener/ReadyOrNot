@@ -4,8 +4,6 @@
 #include <cmath>
 #include <numbers>
 
-bool Init = false;
-
 void Cheats::Aimbot()
 {
 	if (!CVars.Aimbot) return;
@@ -15,37 +13,20 @@ void Cheats::Aimbot()
 
 	if (!GVars.POV || !GVars.PlayerController || !GVars.Level || !GVars.ReadyOrNotChar) return;
 
-	if (AimbotSettings.RequireKeyHeld && !AimbotKeyDown)
-		return;
+	if (AimbotSettings.RequireKeyHeld && !AimbotKeyDown) return;
 
-	std::wstring WideString = UtfN::StringToWString(TextVars.AimbotBone);
-	FName BoneName = UKismetStringLibrary::Conv_StringToName(WideString.c_str());
-
-	AActor* Target = Utils::GetBestTarget(
-		GVars.PlayerController,
+	auto BestTarget = Utils::GetBestTargetV2(
 		AimbotSettings.MaxFOV,
 		TextVars.AimbotBone
 	);
 
-	if (!Target) return;
+	if (!BestTarget.Actor) return;
 
-	FVector CameraPos = GVars.POV->Location;
-	FVector TargetPos = ((AReadyOrNotCharacter*)Target)->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
+	const FVector CameraPos = GVars.POV->Location;
+	const FVector TargetPos = BestTarget.TargetPos;
 
-	double Dist = CameraPos.GetDistanceToInMeters(TargetPos);
-
+	const double Dist = CameraPos.GetDistanceToInMeters(TargetPos);
 	if (AimbotSettings.MinDistance > Dist || Dist > AimbotSettings.MaxDistance) return;
 
-	FVector AngleDiff = {
-	TargetPos.X - CameraPos.X,
-	TargetPos.Y - CameraPos.Y,
-	TargetPos.Z - CameraPos.Z
-	};
-
-	// compute desired yaw/pitch from AngleDiff
-	float DesiredYaw = (float)(atan2(AngleDiff.Y, AngleDiff.X) * 180.0f / std::numbers::pi);
-	float DesiredPitch = (float)(atan2(AngleDiff.Z, std::sqrt(AngleDiff.X * AngleDiff.X + AngleDiff.Y * AngleDiff.Y)) * 180.0f / std::numbers::pi);
-
-	GVars.PlayerController->ControlRotation.Yaw = DesiredYaw;
-	GVars.PlayerController->ControlRotation.Pitch = DesiredPitch;
+	GVars.PlayerController->ControlRotation = BestTarget.TargetRot;
 }
