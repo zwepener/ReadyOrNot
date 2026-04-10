@@ -1,8 +1,6 @@
 #pragma once
 #include "Engine.h"
 
-void cerrf(const char* Format, ...);
-
 using namespace SDK;
 
 struct Colors
@@ -29,24 +27,11 @@ enum class ETeam
 	TEAM_MAX
 };
 
-// Per-player cheat settings
-struct PlayerCheatData
-{
-	bool GodMode = false;
-	bool InfAmmo = false;
-
-	// Constructor
-	PlayerCheatData() = default;
-};
-
 struct BestTargetInfo {
 	AReadyOrNotCharacter* Actor;
 	FVector TargetPos;
 	FRotator TargetRot;
 };
-
-// Global map to store per-player cheat data
-inline std::unordered_map<APlayerCharacter*, PlayerCheatData> PlayerCheatMap;
 
 inline void AddDefaultTooltip(const char* Text)
 {
@@ -74,36 +59,15 @@ inline void HostOnlyTooltip()
 	}
 }
 
-inline float GetDistance(AActor* Actor, FVector AActorLocation)
-{
-	if (!Actor || !Actor->RootComponent)
-		return -1.0f;
-	const auto RootComponent = Actor->RootComponent;
-	auto deltaX = (float)(RootComponent->RelativeLocation.X - AActorLocation.X);
-	auto deltaY = (float)(RootComponent->RelativeLocation.Y - AActorLocation.Y);
-	auto deltaZ = (float)(RootComponent->RelativeLocation.Z - AActorLocation.Z);
-
-	return (float)std::sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
-}
-
 struct Utils
 {
-	static UWorld* GetWorldSafe(); // can return nullptr
 	static APlayerController* GetPlayerController(); // can return nullptr
 	static unsigned ConvertImVec4toU32(ImVec4 Color);
 	static void PrintActors(const char* Exclude);
-	static FRotator VectorToRotation(const FVector& Vec);
-	static AActor* GetBestTarget(float MaxFOV, std::string TargetBone);
-	static BestTargetInfo GetBestTargetV2(float MaxFOV, std::string TargetBone);
+	static BestTargetInfo GetBestTarget(float MaxFOV, std::string TargetBone);
 	static void DrawFOV(float MaxFOV, float Thickness);
-	static FVector FRotatorToVector(const FRotator& Rot);
 	static bool IsValidActor(AActor* Actor);
-	static bool IsValidComponent(UActorComponent* Component);
-	static float GetFOVFromScreenCoords(const ImVec2& ScreenLocation);
-	static ImVec2 FVector2DToImVec2(FVector2D Vector);
-	static FRotator GetRotationToTarget(const FVector& Start, const FVector& Target);
 	static FVector2D ImVec2ToFVector2D(ImVec2 Vector);
-	static ACharacter* GetNearestCharacter(ETeam Team);
 	static void Error(std::string msg);
 };
 
@@ -209,52 +173,3 @@ struct Variables
 			ScreenSize = ImGui::GetIO().DisplaySize;
 	}
 } inline GVars;
-
-static inline float Dot3(const FVector& A, const FVector& B)
-{
-	return static_cast<float>(A.X * B.X + A.Y * B.Y + A.Z * B.Z);
-}
-
-static inline float Length3(const FVector& V)
-{
-	return sqrtf(static_cast<float>(V.X * V.X + V.Y * V.Y + V.Z * V.Z));
-}
-
-static inline FVector Normalize(const FVector& V)
-{
-	float L = Length3(V);
-	if (L <= 0.0001f) return FVector{ 0,0,0 };
-	return FVector{ V.X / L, V.Y / L, V.Z / L };
-}
-
-static inline float ClampFloat(float v, float a, float b)
-{
-	return v < a ? a : (v > b ? b : v);
-}
-
-static inline float AngleDegFromDot(float Dot)
-{
-	Dot = ClampFloat(Dot, -1.0f, 1.0f);
-	return acosf(Dot) * (180.0f / 3.1415926535f);
-}
-
-static inline void ClampRotator(FRotator& R)
-{
-	R.Normalize();
-
-	if (R.Pitch > 89.f)  R.Pitch = 89.f;
-	if (R.Pitch < -89.f) R.Pitch = -89.f;
-	R.Roll = 0.f;
-}
-
-static inline FVector ForwardFromRot(const FRotator& Rot)
-{
-	float PitchRad = static_cast<float>(Rot.Pitch * (3.1415926535f / 180.0f));
-	float YawRad = static_cast<float>(Rot.Yaw * (3.1415926535f / 180.0f));
-	float CP = cosf(PitchRad);
-	return FVector{
-		cosf(YawRad) * CP,
-		sinf(YawRad) * CP,
-		sinf(PitchRad)
-	};
-}
