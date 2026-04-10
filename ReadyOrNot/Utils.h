@@ -39,6 +39,12 @@ struct PlayerCheatData
 	PlayerCheatData() = default;
 };
 
+struct BestTargetInfo {
+	AReadyOrNotCharacter* Actor;
+	FVector TargetPos;
+	FRotator TargetRot;
+};
+
 // Global map to store per-player cheat data
 inline std::unordered_map<APlayerCharacter*, PlayerCheatData> PlayerCheatMap;
 
@@ -87,7 +93,8 @@ struct Utils
 	static unsigned ConvertImVec4toU32(ImVec4 Color);
 	static void PrintActors(const char* Exclude);
 	static FRotator VectorToRotation(const FVector& Vec);
-	static AActor* GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::string TargetBone);
+	static AActor* GetBestTarget(float MaxFOV, std::string TargetBone);
+	static BestTargetInfo GetBestTargetV2(float MaxFOV, std::string TargetBone);
 	static void DrawFOV(float MaxFOV, float Thickness);
 	static FVector FRotatorToVector(const FRotator& Rot);
 	static bool IsValidActor(AActor* Actor);

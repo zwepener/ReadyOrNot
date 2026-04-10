@@ -188,9 +188,10 @@ FVector2D Utils::ImVec2ToFVector2D(ImVec2 Vector)
 	return FVector2D(Vector.x, Vector.y);
 }
 
-AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::string TargetBone)
+AActor* Utils::GetBestTarget(float MaxFOV, std::string TargetBone)
 {
-    if (!GVars.World || !GVars.Level || !ViewPoint || !ViewPoint->PlayerCameraManager) return nullptr;
+    if (!GVars.World || !GVars.Level || !GVars.PlayerController || !GVars.PlayerController->PlayerCameraManager) return nullptr;
+    auto* PlayerController = GVars.PlayerController;
 
     std::wstring WideString = UtfN::StringToWString(TargetBone);
     FName BoneName = UKismetStringLibrary::Conv_StringToName(WideString.c_str());
@@ -198,34 +199,21 @@ AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::st
     AActor* BestTarget = nullptr;
     float BestFOV = MaxFOV;
 
-    for (AActor* Actor : GVars.Level->Actors)
+    for (auto* A : GVars.Level->Actors)
     {
-        if (!Actor || !Utils::IsValidActor(Actor))
-            continue;
+        if (!Utils::IsValidActor(A)) continue;
+        if (!A->IsA(AReadyOrNotCharacter::StaticClass())) continue;
 
-        AReadyOrNotCharacter* ReadyOrNotChar = nullptr;
-        if (Actor->IsA(AReadyOrNotCharacter::StaticClass()))
-        {
-            ReadyOrNotChar = reinterpret_cast<AReadyOrNotCharacter*>(Actor);
-            if (!ReadyOrNotChar) continue;
+        auto* Character = static_cast<AReadyOrNotCharacter*>(A);
 
-            bool bIsCivilian = ReadyOrNotChar->IsCivilian();
-            bool bIsSuspect = ReadyOrNotChar->IsSuspect();
-
-            if (!bIsSuspect) continue;
-        }
-        else continue;
-
-        if (!ReadyOrNotChar) continue;
-        if (ReadyOrNotChar->IsDeadOrUnconscious() || ReadyOrNotChar->IsIncapacitated()) continue;
-        if (ReadyOrNotChar->IsArrested()) continue;
-        if (ReadyOrNotChar->IsSurrendered()) continue;
+        bool canTarget = Character && !Character->IsDeadOrUnconscious() && !Character->IsIncapacitated() && !Character->IsArrested() && !Character->IsSurrendered();
+        if (!canTarget) continue;
 
         // Get the target bone location
-        FVector BoneLocation = ReadyOrNotChar->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
+        FVector BoneLocation = Character->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
 
         FVector2D ScreenLocation;
-        if (!ViewPoint->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true)) continue;
+        if (!PlayerController->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true)) continue;
 
         FVector2D ViewportSize = Utils::ImVec2ToFVector2D(GVars.ScreenSize);
         FVector2D ViewportCenter = ViewportSize / 2.0;
@@ -241,11 +229,101 @@ AActor* Utils::GetBestTarget(APlayerController* ViewPoint, float MaxFOV, std::st
         if (NormalizedOffset < MaxFOVNormalized && FOV < BestFOV)
         {
             BestFOV = FOV;
-            BestTarget = Actor;
+            BestTarget = A;
         }
     }
     
     return BestTarget;
+}
+
+BestTargetInfo Utils::GetBestTargetV2(float MaxFOV, std::string TargetBone) {
+    BestTargetInfo Result{};
+
+    if (!GVars.World || !GVars.Level || !GVars.POV) return Result;
+
+    auto* PlayerController = GVars.PlayerController;
+    if (!Utils::IsValidActor(PlayerController)) return Result;
+
+    auto* ReadyOrNotChar = GVars.ReadyOrNotChar;
+    if (!Utils::IsValidActor(ReadyOrNotChar)) return Result;
+
+    FVector ReadyOrNotCharLocation = ReadyOrNotChar->K2_GetActorLocation();
+
+    std::wstring WideString = UtfN::StringToWString(TargetBone);
+    FName BoneName = UKismetStringLibrary::Conv_StringToName(WideString.c_str());
+
+    FVector2D ViewportSize = Utils::ImVec2ToFVector2D(GVars.ScreenSize);
+    FVector2D ViewportCenter = ViewportSize / 2.0;
+
+    const float MaxFOVNormalized = MaxFOV / 90.0f;
+
+    const double AngleWeight = 0.15;
+    const double DistanceWeight = 0.05;
+    const double MovementWeight = 0.05;
+
+    float BestFOV = MaxFOV;
+
+    double BestScore = DBL_MAX;
+
+    auto Actors = GVars.Level->Actors;
+    for (auto* A : Actors)
+    {
+        if (!Utils::IsValidActor(A)) continue;
+        if (!A->IsA(ASuspectCharacter::StaticClass())) continue;
+
+        auto* Character = static_cast<ASuspectCharacter*>(A);
+
+        bool canTarget = Character && !Character->IsDeadOrUnconscious() && !Character->IsIncapacitated() && !Character->IsArrested() && !Character->IsSurrendered();
+        if (!canTarget) continue;
+
+        // Get the target bone location
+        FVector BoneLocation = Character->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
+
+        FVector2D ScreenLocation;
+        if (!PlayerController->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true)) continue;
+
+        FVector2D Delta = ScreenLocation - ViewportCenter;
+        float DeltaLength = static_cast<float>(std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y));
+
+        // Normalize by half the screen height
+        float NormalizedOffset = static_cast<float>(DeltaLength / (ViewportSize.Y * 0.5f));
+        float FOV = NormalizedOffset * 90.0f;
+
+        if ((NormalizedOffset > MaxFOVNormalized) || (FOV > BestFOV)) continue;
+
+        const FVector RelativeVelocity = Character->GetVelocity() - ReadyOrNotChar->GetVelocity();
+        const FVector FutureLocation = BoneLocation + RelativeVelocity * 0.05f;
+
+        const float Distance = static_cast<float>(FutureLocation.GetDistanceToInMeters(GVars.POV->Location));
+
+        //FRotator ViewRotation = PlayerController->GetControlRotation();
+        //FVector ForwardVector = UKismetMathLibrary::GetForwardVector(ViewRotation);
+        //FVector DirectionToTarget = (BoneLocation - ReadyOrNotCharLocation).GetNormalized();
+        //double Angle = acosf(static_cast<float>(ForwardVector.Dot(DirectionToTarget))) * (180.0f / std::numbers::pi);
+
+        //FVector TargetVelocity = Character->GetVelocity();
+        //FVector RelativeVelocity = TargetVelocity - ReadyOrNotChar->GetVelocity();
+        //FVector RelativeDirection = RelativeVelocity.GetNormalized();
+
+        const double Score =
+            /*(AngleWeight * Angle) +*/
+            (/*DistanceWeight * */Distance)/* +
+            (MovementWeight * RelativeDirection.Magnitude())*/;
+
+        if (Score < BestScore) {
+            BestFOV = FOV;
+            BestScore = Score;
+            
+            Result.Actor = Character;
+            Result.TargetPos = FutureLocation;
+        }  
+    }
+
+    if (Result.Actor) {
+        Result.TargetRot = UKismetMathLibrary::FindLookAtRotation(GVars.POV->Location, Result.TargetPos);
+    }
+
+    return Result;
 }
 
 void Utils::DrawFOV(float MaxFOV, float Thickness = 1.0f)
