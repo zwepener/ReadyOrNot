@@ -142,39 +142,6 @@ void Cheats::RemoveRecoil()
 	Character->RecoilSpeed = 0.0f;
 }
 
-void Cheats::GetAllEvidence()
-{
-	if (!GVars.Level || !GVars.ReadyOrNotChar) return;
-
-	ActorsCopy = GVars.Level->Actors;
-	if (!ActorsCopy || ActorsCopy.Num() == 0) return;
-
-	TAllocatedArray<ABaseWeapon*> Weapons(40);
-
-	for (AActor* Actor : ActorsCopy)
-	{
-		if (!Actor || !Utils::IsValidActor(Actor)) continue;
-		
-		if (Actor->IsA(ABaseWeapon::StaticClass()))
-		{
-			ABaseWeapon* Weapon = reinterpret_cast<ABaseWeapon*>(Actor);
-
-			// Verify both weapon and component are valid
-			if (Weapon && Weapon->EvidenceComponent && Weapon->EvidenceComponent->CanBeCollected())
-			{
-				Weapons.Add(Weapon);
-			}
-		}
-	}
-
-	for (int i = 0; i < Weapons.Num(); i++)
-	{
-		if (!Weapons[i]) continue;
-		if (GVars.ReadyOrNotChar)
-			GVars.ReadyOrNotChar->PickupEvidence(Weapons[i]);
-	}
-}
-
 void Cheats::Lean()
 {
 	if (!GVars.ReadyOrNotChar) return;
@@ -194,7 +161,6 @@ void Cheats::UnlockDoors()
 	for (ADoor* Door : GameState->AllDoors)
 	{
 		if (!Door) continue;
-
 		Door->bLocked = false;
 	}
 }
