@@ -23,6 +23,12 @@
     <Filter Include="Source Files\Misc">
       <UniqueIdentifier>{99dbafbc-1c7e-4a22-9c15-af7838922524}</UniqueIdentifier>
     </Filter>
+    <Filter Include="PCH">
+      <UniqueIdentifier>{929e6f5d-6851-412f-b067-ed422142007d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Core">
+      <UniqueIdentifier>{cec6c80d-9e1d-4689-a4da-cb752c09fef8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DLLMain.cpp">
@@ -64,9 +70,6 @@
     <ClCompile Include="ImGui\misc\cpp\imgui_stdlib.cpp">
       <Filter>ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="Init.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ProcessEventHook.cpp">
       <Filter>Source Files\Hooks</Filter>
     </ClCompile>
@@ -85,19 +88,28 @@
     <ClCompile Include="OfficialScore.cpp">
       <Filter>Source Files\Cheats</Filter>
     </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>PCH</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Utils.h">
+    <ClInclude Include="Utils.hpp">
       <Filter>Source Files\Utils</Filter>
     </ClInclude>
-    <ClInclude Include="Cheats.h">
+    <ClInclude Include="Cheats.hpp">
       <Filter>Source Files\Cheats</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine.h">
-      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="OfficialScore.hpp">
       <Filter>Source Files\Cheats</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>PCH</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine.hpp">
+      <Filter>Source Files\Core</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

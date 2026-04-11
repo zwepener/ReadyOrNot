@@ -1,8 +1,7 @@
-#include <Windows.h>
+#include "pch.h"
 
-#include "Cheats.h"
-#include "Utils.h"
-#include "SDK/ReadyOrNot_classes.hpp"
+#include "Cheats.hpp"
+#include "Utils.hpp"
 
 using namespace SDK;
 

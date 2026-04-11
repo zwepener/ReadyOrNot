@@ -1,12 +1,9 @@
-#include <Windows.h>
-#include <vector>
+#include "pch.h"
 
 #define IMGUI_DEFINE_MATH_OPERATORS
 
-#include "Cheats.h"
-#include "Utils.h"
-
-#include <SDK.hpp>
+#include "Cheats.hpp"
+#include "Utils.hpp"
 
 using namespace SDK;
 

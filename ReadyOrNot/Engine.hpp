@@ -1,35 +1,10 @@
 #pragma once
 
-//#pragma warning(push, 0)
-#include <SDK.hpp>
-//#pragma pack(pop)
+#include "pch.h"
 
-#include <d3d11.h>
-#include <dxgi.h>
-#include <Windows.h>
-#include "imgui.h"
-#include "misc/cpp/imgui_stdlib.h"
-#include "backends/imgui_impl_win32.h"
-#include "backends/imgui_impl_dx11.h"
-
-#include <atomic>
-#include <cstdio>
-#include <iostream>
-#include <chrono>
-#include <imgui_internal.h>
-#include <fstream>
-#include <string>
-#include <unordered_map>
-#include <numbers>
-
-#include <MinHook.h>
-#include "Cheats.h"
-#include "Utils.h"
+#include "Cheats.hpp"
+#include "Utils.hpp"
 #include "OfficialScore.hpp"
-
-#pragma comment(lib, "libMinHook.x64.lib")
-#pragma comment(lib, "d3d11.lib")
-#pragma comment(lib, "dxgi.lib")
 
 struct Engine
 {

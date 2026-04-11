@@ -1,8 +1,7 @@
-#include "Cheats.h"
-#include "Utils.h"
-#include <chrono>
-#include <cmath>
-#include <numbers>
+#include "pch.h"
+
+#include "Cheats.hpp"
+#include "Utils.hpp"
 
 void Cheats::Aimbot()
 {

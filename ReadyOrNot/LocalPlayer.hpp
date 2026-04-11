@@ -2,7 +2,7 @@
 
 #include <SDK.hpp>
 
-#include "Utils.h"
+#include "Utils.hpp"
 
 using namespace SDK;
 

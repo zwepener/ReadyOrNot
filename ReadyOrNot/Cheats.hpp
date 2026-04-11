@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Engine.h"
-#include "Utils.h"
+#include "Engine.hpp"
+#include "Utils.hpp"
 
 inline bool AimbotKeyDown = false;
 

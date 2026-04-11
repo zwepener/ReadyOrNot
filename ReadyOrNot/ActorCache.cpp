@@ -6,7 +6,7 @@
 
 #include <SDK.hpp>
 
-#include "Utils.h"
+#include "Utils.hpp"
 #include "LocalPlayer.hpp"
 
 using namespace SDK;
