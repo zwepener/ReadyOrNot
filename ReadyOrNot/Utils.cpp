@@ -117,9 +117,9 @@ BestTargetInfo Utils::GetBestTarget(float MaxFOV, std::string TargetBone) {
 
     const float MaxFOVNormalized = MaxFOV / 90.0f;
 
-    const double AngleWeight = 0.15;
-    const double DistanceWeight = 0.05;
-    const double MovementWeight = 0.05;
+    //const double AngleWeight = 0.15;
+    //const double DistanceWeight = 0.05;
+    //const double MovementWeight = 0.05;
 
     float BestFOV = MaxFOV;
 
@@ -133,21 +133,21 @@ BestTargetInfo Utils::GetBestTarget(float MaxFOV, std::string TargetBone) {
 
         auto* Character = static_cast<ASuspectCharacter*>(A);
 
-        bool canTarget = Character && !Character->IsDeadOrUnconscious() && !Character->IsIncapacitated() && !Character->IsArrested() && !Character->IsSurrendered();
+        const bool canTarget = Character && !Character->IsDeadOrUnconscious() && !Character->IsIncapacitated() && !Character->IsArrested() && !Character->IsSurrendered();
         if (!canTarget) continue;
 
         // Get the target bone location
-        FVector BoneLocation = Character->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
+        const FVector BoneLocation = Character->Mesh->GetBoneTransform(BoneName, ERelativeTransformSpace::RTS_World).Translation;
 
         FVector2D ScreenLocation;
         if (!PlayerController->ProjectWorldLocationToScreen(BoneLocation, &ScreenLocation, true)) continue;
 
-        FVector2D Delta = ScreenLocation - ViewportCenter;
-        float DeltaLength = static_cast<float>(std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y));
+        const FVector2D Delta = ScreenLocation - ViewportCenter;
+        const float DeltaLength = static_cast<float>(std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y));
 
         // Normalize by half the screen height
-        float NormalizedOffset = static_cast<float>(DeltaLength / (ViewportSize.Y * 0.5f));
-        float FOV = NormalizedOffset * 90.0f;
+        const float NormalizedOffset = static_cast<float>(DeltaLength / (ViewportSize.Y * 0.5f));
+        const float FOV = NormalizedOffset * 90.0f;
 
         if ((NormalizedOffset > MaxFOVNormalized) || (FOV > BestFOV)) continue;
 
