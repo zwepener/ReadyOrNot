@@ -131,13 +131,13 @@ static void ObjectiveESP(APlayerController* PlayerController, AReportableActor* 
 {
     if (Actor->bHasBeenReported) return;
 
-    FVector2D ObjectiveScreen{};
-    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ObjectiveScreen, true))
+    FVector2D ScreenCoords{};
+    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ScreenCoords, true))
     {
-        float osX = static_cast<float>(ObjectiveScreen.X);
-        float osY = static_cast<float>(ObjectiveScreen.Y);
-		ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(osX, osY), 3, Colors::Gray);
-		ImGui::GetBackgroundDrawList()->AddText(ImVec2(osX + 5, osY - 5), Colors::Gray, Actor->ReportableName.ToString().c_str());
+        float cX = static_cast<float>(ScreenCoords.X);
+        float cY = static_cast<float>(ScreenCoords.Y);
+		ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(cX, cY), 3, Colors::Gray);
+		ImGui::GetBackgroundDrawList()->AddText(ImVec2(cX + 5, cY - 5), Colors::Gray, Actor->ReportableName.ToString().c_str());
     }
 }
 
@@ -145,13 +145,13 @@ static void BaseTrapESP(APlayerController* PlayerController, ATrapActor* Actor)
 {
     if (Actor->TrapStatus != ETrapState::TS_Live) return;
 
-    FVector2D TrapScreen{};
-    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &TrapScreen, true))
+    FVector2D ScreenCoords{};
+    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ScreenCoords, true))
     {
-        float tsX = static_cast<float>(TrapScreen.X);
-        float tsY = static_cast<float>(TrapScreen.Y);
-        ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(tsX, tsY), 3, Colors::Red);
-        ImGui::GetBackgroundDrawList()->AddText(ImVec2(tsX + 5, tsY - 5), Colors::Red, "Trap");
+        float cX = static_cast<float>(ScreenCoords.X);
+        float cY = static_cast<float>(ScreenCoords.Y);
+        ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(cX, cY), 3, Colors::Red);
+        ImGui::GetBackgroundDrawList()->AddText(ImVec2(cX + 5, cY - 5), Colors::Red, "Trap");
     }
 }
 
@@ -216,6 +216,19 @@ static void CharacterESP(APlayerController* PlayerController, AReadyOrNotCharact
     }
 }
 
+static void BombESP(APlayerController* PlayerController, ABombActor* Actor) {
+    if (Actor->GetBombState() != EBombState::BS_Active) return;
+
+    FVector2D ScreenCoords{};
+    if (PlayerController->ProjectWorldLocationToScreen(Actor->K2_GetActorLocation(), &ScreenCoords, true))
+    {
+        const float cX = static_cast<float>(ScreenCoords.X);
+        const float cY = static_cast<float>(ScreenCoords.Y);
+        ImGui::GetBackgroundDrawList()->AddCircleFilled(ImVec2(cX, cY), 3, Colors::Gray);
+        ImGui::GetBackgroundDrawList()->AddText(ImVec2(cX + 5, cY - 5), Colors::Gray, "Bomb");
+    }
+}
+
 void Cheats::RenderESP()
 {
     if (!GVars.PlayerController || !GVars.Level || !GVars.GameState) return;
@@ -234,12 +247,7 @@ void Cheats::RenderESP()
     for (auto* A : Actors) {
         if (!Utils::IsValidActor(A)) continue;
 
-        /*if (A->IsA(ATrapActorAttachedToDoor::StaticClass())) {
-            if (!ESPSettings.ShowTraps) continue;
-            auto* Actor = static_cast<ATrapActorAttachedToDoor*>(A);
-            BaseTrapESP(PlayerController, Actor);
-        }
-        else */if (A->IsA(ATrapActor::StaticClass())) {
+        if (A->IsA(ATrapActor::StaticClass())) {
             if (!ESPSettings.ShowTraps) continue;
             auto* Actor = static_cast<ATrapActor*>(A);
             BaseTrapESP(PlayerController, Actor);
@@ -258,6 +266,11 @@ void Cheats::RenderESP()
             }
             auto* Actor = static_cast<AReadyOrNotCharacter*>(A);
             CharacterESP(PlayerController, Actor, Category);
+        }
+        else if (A->IsA(ABombActor::StaticClass())) {
+            if (!ESPSettings.ShowObjectives) continue;
+            auto* Actor = static_cast<ABombActor*>(A);
+            BombESP(PlayerController, Actor);
         }
     }
 }
