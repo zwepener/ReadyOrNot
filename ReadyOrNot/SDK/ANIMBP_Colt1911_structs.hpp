@@ -17,6 +17,16 @@
 namespace SDK
 {
 
+// ScriptStruct ANIMBP_Colt1911.ANIMBP_Colt1911_C.AnimBlueprintGeneratedMutableData
+// 0x0002 (0x0003 - 0x0001)
+struct ANIMBP_Colt1911::FAnimBlueprintGeneratedMutableData final : public FAnimBlueprintMutableData
+{
+public:
+	bool                                          __BoolProperty;                                    // 0x0001(0x0001)(BlueprintVisible, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash)
+	bool                                          __BoolProperty_0;                                  // 0x0002(0x0001)(BlueprintVisible, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash)
+};
+DUMPER7_ASSERTS_ANIMBP_Colt1911__FAnimBlueprintGeneratedMutableData;
+
 // ScriptStruct ANIMBP_Colt1911.ANIMBP_Colt1911_C.AnimBlueprintGeneratedConstantData
 // 0x0137 (0x0138 - 0x0001)
 struct ANIMBP_Colt1911::FAnimBlueprintGeneratedConstantData final : public FAnimBlueprintConstantData
@@ -47,16 +57,6 @@ public:
 	struct FAnimSubsystem_Base                    AnimBlueprintExtension_Base;                       // 0x0120(0x0018)()
 };
 DUMPER7_ASSERTS_ANIMBP_Colt1911__FAnimBlueprintGeneratedConstantData;
-
-// ScriptStruct ANIMBP_Colt1911.ANIMBP_Colt1911_C.AnimBlueprintGeneratedMutableData
-// 0x0002 (0x0003 - 0x0001)
-struct ANIMBP_Colt1911::FAnimBlueprintGeneratedMutableData final : public FAnimBlueprintMutableData
-{
-public:
-	bool                                          __BoolProperty;                                    // 0x0001(0x0001)(BlueprintVisible, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash)
-	bool                                          __BoolProperty_0;                                  // 0x0002(0x0001)(BlueprintVisible, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash)
-};
-DUMPER7_ASSERTS_ANIMBP_Colt1911__FAnimBlueprintGeneratedMutableData;
 
 }
 

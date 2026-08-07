@@ -99,12 +99,13 @@ struct Utils
 	static FVector2D ImVec2ToFVector2D(ImVec2 Vector);
 	static ACharacter* GetNearestCharacter(ETeam Team);
 	static void Error(std::string msg);
-
+	static bool SafeProjectWorldLocationToScreen(APlayerController* Controller, const FVector& WorldPosition, FVector2D* OutScreenPosition, const bool PlayerViewportRelative);
 };
 
-struct Variables
+struct Variables // horrible naming scheme holy shit
 {
 	APlayerController* PlayerController = nullptr;
+	bool HasAuthority = false;
 	FMinimalViewInfo* POV = nullptr;
 	APawn* Pawn = nullptr;
 	ACharacter* Character = nullptr;
@@ -149,6 +150,7 @@ struct Variables
 			this->Pawn = nullptr;
 			this->Character = nullptr;
 			this->ReadyOrNotChar = nullptr;
+			this->HasAuthority = this->PlayerController->HasAuthority();
 		}
 
 		// Update Pawn
@@ -202,6 +204,18 @@ struct Variables
 		// Update Screen size
 		if (ImGui::GetCurrentContext())
 			ScreenSize = ImGui::GetIO().DisplaySize;
+	}
+
+	void Cleanup() {
+		this->PlayerController = nullptr;
+		this->POV = nullptr;
+		this->Pawn = nullptr;
+		this->Character = nullptr;
+		this->ReadyOrNotChar = nullptr;
+		this->World = nullptr;
+		this->GameState = nullptr;
+		this->Players = TArray<APlayerCharacter*>();
+		this->Level = nullptr;
 	}
 } inline GVars;
 

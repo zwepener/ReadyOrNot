@@ -192,7 +192,7 @@ public:
 DUMPER7_ASSERTS_ADroneVehicle;
 
 // Class ReadyOrNot.AchievementSubsystem
-// 0x0498 (0x04C8 - 0x0030)
+// 0x0488 (0x04B8 - 0x0030)
 class UAchievementSubsystem final : public UGameInstanceSubsystem
 {
 public:
@@ -204,10 +204,10 @@ public:
 	uint8                                         Pad_358[0x60];                                     // 0x0358(0x0060)(Fixing Size After Last Property [ Dumper-7 ])
 	class ULocalAchievements*                     LocalAchievements;                                 // 0x03B8(0x0008)(ZeroConstructor, NoDestructor, UObjectWrapper, HasGetValueTypeHash, NativeAccessSpecifierPrivate)
 	TMap<EAchievement, int32>                     ProgressCache;                                     // 0x03C0(0x0050)(Transient, NativeAccessSpecifierPrivate)
-	uint8                                         Pad_410[0xA0];                                     // 0x0410(0x00A0)(Fixing Size After Last Property [ Dumper-7 ])
-	float                                         LastInstanceOfToxicDamage;                         // 0x04B0(0x0004)(ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash, NativeAccessSpecifierPrivate)
-	uint8                                         Pad_4B4[0x4];                                      // 0x04B4(0x0004)(Fixing Size After Last Property [ Dumper-7 ])
-	TArray<class AReadyOrNotCharacter*>           ToxicArrests;                                      // 0x04B8(0x0010)(ZeroConstructor, NativeAccessSpecifierPrivate)
+	uint8                                         Pad_410[0x90];                                     // 0x0410(0x0090)(Fixing Size After Last Property [ Dumper-7 ])
+	float                                         LastInstanceOfToxicDamage;                         // 0x04A0(0x0004)(ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash, NativeAccessSpecifierPrivate)
+	uint8                                         Pad_4A4[0x4];                                      // 0x04A4(0x0004)(Fixing Size After Last Property [ Dumper-7 ])
+	TArray<class AReadyOrNotCharacter*>           ToxicArrests;                                      // 0x04A8(0x0010)(ZeroConstructor, NativeAccessSpecifierPrivate)
 
 public:
 	static TArray<EAchievement> GetAllAchievements();

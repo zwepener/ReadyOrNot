@@ -20,6 +20,22 @@ struct BoneListStruct
 	std::string RightHandBone = "hand_RI";
 } inline BoneList;
 
+enum EQueuedAction
+{
+	None,
+	GiveAchievements,
+	ToggleGodMode,
+	ToggleInfAmmo,
+	RemoveRecoil,
+	RemoveSpread,
+	AddAutoFire,
+	AddPenetration,
+	AddMagazine,
+	SetFireRate,
+	InstaKill,
+	KillAllSuspects,
+};
+
 struct EspSettingsstruct {
 	bool ShowTeam = true;
 	bool ShowBox = false;
@@ -54,6 +70,9 @@ struct AimbotSettingsstruct {
 	float FOVThickness = 1.0f;
 	float ArrowThickness = 2.0f;
 	bool TargetAll = false;
+	bool Prediction = false;
+	float PredictionMultiplier = 1.0f;
+	bool TargetLock = true;
 } inline AimbotSettings;
 
 struct SilentAimSettingsstruct {
@@ -71,28 +90,30 @@ struct SilentAimSettingsstruct {
 	bool TargetAll = false;
 } inline SilentAimSettings;
 
-struct CVarsstruct
+struct CVarsStruct
 {
+	float Speed = 1;
+	float FOV = 120.0f;
+	float BulletTimeSpeed = 0.3f;
 	bool Debug = false;
 	bool SecretFeatures = false;
 	bool GodMode = false;
 	bool InfAmmo = false;
 	bool Aimbot = false;
 	bool ESP = false;
-	float Speed = 1;
 	bool SpeedEnabled = false;
 	bool SilentAim = false;
-	bool NoClip = false;
 	bool Reticle = false;
 	bool TriggerBot = false;
 	bool RenderOptions = false;
-	float FOV = 120.0f;
 	bool ListPlayers = false;
 	bool ShootFromReticle = false;
 	bool SaveDebugToFile = false;
 	bool BulletTime = false;
 	bool AntiSway = false;
-	float BulletTimeSpeed = 0.3f;
+	bool InstantMultiTool = false;
+	int MultiFire = 0;
+	EQueuedAction QueuedAction = EQueuedAction::None;
 } inline CVars;
 
 struct MiscSettingsStruct {
@@ -106,6 +127,8 @@ struct MiscSettingsStruct {
 	bool CrossReticle = true;
 	bool ShouldAutoSave = true;
 	bool ShouldSaveCVars = true;
+	int UninjectButton = VK_END;
+	int MenuButton = VK_INSERT;
 } inline MiscSettings;
 
 struct Settingsstruct
@@ -138,18 +161,17 @@ struct Cheats
 	static void SilentAim(Params::BaseMagazineWeapon_OnFire* FireParams);
 	static void AddMag();
 	static void ArrestAll(ETeam Team); // Arrest all of a specific team
+	static void ProcessArrestQueue();
 	static void KillAll(ETeam Team);   // Kill all of a specific team
 	static void DrawReticle();
 	static void GetAllEvidence();
 	static void TriggerBot();
 	static void RenderEnabledOptions();
 	static void ChangeFOV();
-	static void Lean();
 	static void UnlockDoors();
 	static void AutoWin();
 	static void ListPlayers();
 	static void ChangeGameRenderSettings();
-	static void NoClipToggle();
 	static void GoTo(FVector Location);
 	static void SurrenderAll(ETeam Team); // Surrender all of a specific team
 	static void AntiSway();

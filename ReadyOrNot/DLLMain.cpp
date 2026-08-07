@@ -1,8 +1,126 @@
+#include "pch.h"
 #include "Engine.h"
+#include <kiero/kiero.h>
+#include <d3d12.h>
+#include "ImGui/backends/imgui_impl_dx12.h"
 
 #define MAJORVERSION 2
-#define MINORVERSION 4
-#define PATCHVERSION 8
+#define MINORVERSION 5
+#define PATCHVERSION 2
+
+static const std::pair<const char*, int> KeyNames[] = {
+{"Lbutton", VK_LBUTTON},
+{"Rbutton", VK_RBUTTON},
+{"Cancel", VK_CANCEL},
+{"Mbutton", VK_MBUTTON},
+{"Xbutton1", VK_XBUTTON1},
+{"Xbutton2", VK_XBUTTON2},
+{"Back", VK_BACK},
+{"Tab", VK_TAB},
+{"Clear", VK_CLEAR},
+{"Enter", VK_RETURN},
+{"Shift", VK_SHIFT},
+{"Ctrl", VK_CONTROL},
+{"Alt", VK_MENU},
+{"Pause", VK_PAUSE},
+{"Capital", VK_CAPITAL},
+{"Escape", VK_ESCAPE},
+{"Accept", VK_ACCEPT},
+{"Space", VK_SPACE},
+{"Next", VK_NEXT},
+{"End", VK_END},
+{"Home", VK_HOME},
+{"Left", VK_LEFT},
+{"Up", VK_UP},
+{"Right", VK_RIGHT},
+{"Down", VK_DOWN},
+{"Select", VK_SELECT},
+{"Print", VK_PRINT},
+{"Execute", VK_EXECUTE},
+{"Snapshot", VK_SNAPSHOT},
+{"Insert", VK_INSERT},
+{"Delete", VK_DELETE},
+{"Help", VK_HELP},
+{"Lwin", VK_LWIN},
+{"Rwin", VK_RWIN},
+{"Apps", VK_APPS},
+{"Sleep", VK_SLEEP},
+{"Numpad0", VK_NUMPAD0},
+{"Numpad1", VK_NUMPAD1},
+{"Numpad2", VK_NUMPAD2},
+{"Numpad3", VK_NUMPAD3},
+{"Numpad4", VK_NUMPAD4},
+{"Numpad5", VK_NUMPAD5},
+{"Numpad6", VK_NUMPAD6},
+{"Numpad7", VK_NUMPAD7},
+{"Numpad8", VK_NUMPAD8},
+{"Numpad9", VK_NUMPAD9},
+{"Multiply", VK_MULTIPLY},
+{"Add", VK_ADD},
+{"Separator", VK_SEPARATOR},
+{"Subtract", VK_SUBTRACT},
+{"Decimal", VK_DECIMAL},
+{"Divide", VK_DIVIDE},
+{"F1", VK_F1},
+{"F2", VK_F2},
+{"F3", VK_F3},
+{"F4", VK_F4},
+{"F5", VK_F5},
+{"F6", VK_F6},
+{"F7", VK_F7},
+{"F8", VK_F8},
+{"F9", VK_F9},
+{"F10", VK_F10},
+{"F11", VK_F11},
+{"F12", VK_F12},
+{"Numlock", VK_NUMLOCK},
+{"Scroll", VK_SCROLL},
+{"Lshift", VK_LSHIFT},
+{"Rshift", VK_RSHIFT},
+{"Lcontrol", VK_LCONTROL},
+{"Rcontrol", VK_RCONTROL},
+{"Lmenu", VK_LMENU},
+{"Rmenu", VK_RMENU},
+{"Oem1", VK_OEM_1},
+{"OemPlus", VK_OEM_PLUS},
+{"OemComma", VK_OEM_COMMA},
+{"OemMinus", VK_OEM_MINUS},
+{"OemPeriod", VK_OEM_PERIOD},
+{"Oem2", VK_OEM_2},
+{"Oem3", VK_OEM_3},
+{"GamepadA", VK_GAMEPAD_A},
+{"GamepadB", VK_GAMEPAD_B},
+{"GamepadX", VK_GAMEPAD_X},
+{"GamepadY", VK_GAMEPAD_Y},
+{"GamepadRightShoulder", VK_GAMEPAD_RIGHT_SHOULDER},
+{"GamepadLeftShoulder", VK_GAMEPAD_LEFT_SHOULDER},
+{"GamepadLeftTrigger", VK_GAMEPAD_LEFT_TRIGGER},
+{"GamepadRightTrigger", VK_GAMEPAD_RIGHT_TRIGGER},
+{"GamepadDpadUp", VK_GAMEPAD_DPAD_UP},
+{"GamepadDpadDown", VK_GAMEPAD_DPAD_DOWN},
+{"GamepadDpadLeft", VK_GAMEPAD_DPAD_LEFT},
+{"GamepadDpadRight", VK_GAMEPAD_DPAD_RIGHT},
+{"GamepadMenu", VK_GAMEPAD_MENU},
+{"GamepadView", VK_GAMEPAD_VIEW},
+{"GamepadLeftThumbstickButton", VK_GAMEPAD_LEFT_THUMBSTICK_BUTTON},
+{"GamepadRightThumbstickButton", VK_GAMEPAD_RIGHT_THUMBSTICK_BUTTON},
+{"GamepadLeftThumbstickUp", VK_GAMEPAD_LEFT_THUMBSTICK_UP},
+{"GamepadLeftThumbstickDown", VK_GAMEPAD_LEFT_THUMBSTICK_DOWN},
+{"GamepadLeftThumbstickRight", VK_GAMEPAD_LEFT_THUMBSTICK_RIGHT},
+{"GamepadLeftThumbstickLeft", VK_GAMEPAD_LEFT_THUMBSTICK_LEFT},
+{"GamepadRightThumbstickUp", VK_GAMEPAD_RIGHT_THUMBSTICK_UP},
+{"GamepadRightThumbstickDown", VK_GAMEPAD_RIGHT_THUMBSTICK_DOWN},
+{"GamepadRightThumbstickRight", VK_GAMEPAD_RIGHT_THUMBSTICK_RIGHT},
+{"GamepadRightThumbstickLeft", VK_GAMEPAD_RIGHT_THUMBSTICK_LEFT},
+{"OemClear", VK_OEM_CLEAR}
+};
+
+bool KeyGetter(void* Data, int Index, const char** OutText)
+{
+	auto* Items = static_cast<std::pair<const char*, int>*>(Data);
+	*OutText = Items[Index].first;
+	return true;
+}
 
 static const std::pair<const char*, std::string> BoneOptions[] = {
 	{"Head", BoneList.HeadBone},
@@ -39,7 +157,6 @@ static ImGuiKey ESPKey = ImGuiKey_None;
 static ImGuiKey AimButton = ImGuiKey_None;
 
 static std::string PlayerName;
-static int UninjectButton = VK_END;
 
 // Add WndProc hook for input handling
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -53,20 +170,22 @@ LRESULT __stdcall WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 		}
 
 		if (uMsg == WM_KEYUP) {
-			if (wParam == VK_INSERT) {
+			if (wParam == MiscSettings.MenuButton) {
 				ShowMenu = !ShowMenu;
-				//std::cout << "Menu: " << (ShowMenu ? "ON" : "OFF") << "\n";
+				std::cout << "Menu: " << (ShowMenu ? "ON" : "OFF") << "\n";
 				ImGui::GetIO().MouseDrawCursor = ShowMenu;
 				ShowCursor(ShowMenu);
+				return TRUE;
+			}
+
+			if (wParam == MiscSettings.UninjectButton) {
+				Cleaning.store(true);
 				return TRUE;
 			}
 		}
 
 		if (uMsg == WM_KEYUP) {
-			if (wParam == UninjectButton) {
-				Cleaning.store(true);
-				return TRUE;
-			}
+
 		}
 
 		if (uMsg == WM_SETCURSOR) {
@@ -84,25 +203,24 @@ HRESULT __stdcall Engine::hkResizeBuffers(IDXGISwapChain* pSwapChain, UINT Buffe
 {
 	Resizing.store(true);
 	while (g_PresentCount.load() != 0)
-		Sleep(0); 
+		Sleep(0);
 
+	// Call original function
+	HRESULT hr = Engine::oResizeBuffers(pSwapChain, BufferCount, Width, Height, NewFormat, SwapChainFlags);
 
-	// Release ImGui render target
+	
+	Engine::pContext->OMSetRenderTargets(0, nullptr, nullptr);
 	if (Engine::pRenderTargetView) {
 		Engine::pRenderTargetView->Release();
 		Engine::pRenderTargetView = nullptr;
 	}
 
-	// Call original function
-	HRESULT hr = Engine::oResizeBuffers(Engine::pSwapChain, BufferCount, Width, Height, NewFormat, SwapChainFlags);
-
-	// Recreate render target view
 	ID3D11Texture2D* pBackBuffer = nullptr;
-	if (SUCCEEDED(Engine::pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&pBackBuffer))) {
+	if (SUCCEEDED(pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&pBackBuffer))) {
 		Engine::pDevice->CreateRenderTargetView(pBackBuffer, nullptr, &Engine::pRenderTargetView);
 		pBackBuffer->Release();
 	}
-
+	
 	Resizing.store(false);
 
 	return hr;
@@ -110,27 +228,19 @@ HRESULT __stdcall Engine::hkResizeBuffers(IDXGISwapChain* pSwapChain, UINT Buffe
 
 HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval, UINT Flags)
 {
-	if (Cleaning.load())  // If we are cleaning, stop drawing.
+	if (Cleaning.load())
 		return Engine::oPresent(SwapChain, SyncInterval, Flags);
 	
 	if (Resizing.load())
 		return Engine::oPresent(SwapChain, SyncInterval, Flags);
 
-	g_PresentCount.fetch_add(1);
-
-	GVars.AutoSetVariables();
-
-	if (Frames % 30 == 0) // Every 30 frames, ensure cheats are correctly applied
+	struct PresentGuardStruct
 	{
-		AReadyOrNotCharacter* RONCT = GVars.ReadyOrNotChar;
-		if (GVars.PlayerController && RONCT && Utils::IsValidActor(RONCT) && RONCT->GetEquippedWeapon())
-		{
-			RONCT->bGodMode = CVars.GodMode;
-			RONCT->GetEquippedWeapon()->bInfiniteAmmo = CVars.InfAmmo;
-		}
-	}
+		PresentGuardStruct() { g_PresentCount.fetch_add(1); }
+		~PresentGuardStruct() { g_PresentCount.fetch_sub(1); }
+	} PresentGuard;
 
-	if (Frames % 900 == 0 && MiscSettings.ShouldAutoSave) // Every 900 frames, save settings
+	if (MiscSettings.ShouldAutoSave && Frames % 900 == 0) // Every 900 frames, save settings
 	{
 		SaveSettings();
 	}
@@ -139,42 +249,42 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	{
 		if (SUCCEEDED(SwapChain->GetDevice(__uuidof(ID3D11Device), (void**)&Engine::pDevice)))
 		{
-			std::cout << "[hkPresent] Device acquired successfully\n";
-			HWND hwnd = FindWindow(L"UnrealWindow", nullptr);
+			printf("[hkPresent] Device acquired successfully\n");
 			Engine::pDevice->GetImmediateContext(&Engine::pContext);
 
 			Engine::pSwapChain = SwapChain;
 			SwapChain->GetDesc(&Engine::sd);
 
-			if (!hwnd) hwnd = GetForegroundWindow();
-
-			Engine::HookResizeBuffers();
-
-			Engine::InitImGui();
-
-			// Hook WndProc for input handling
-			if (hwnd) {
-				oWndProc = (WNDPROC)SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR)WndProc);
+			HWND hwnd = Engine::GetGameWindow();
+			if (!hwnd)
+			{
+				printf("Failed to get GameWindow\n");
+				return Engine::oPresent(SwapChain, SyncInterval, Flags);
 			}
 
+			printf("[hkPresent] Initializing ImGui: %s\n", Engine::InitImGui() ? "Success" : "Failure");
+			
+			if (hwnd) 
+				oWndProc = (WNDPROC)SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LONG_PTR)WndProc);
+			
 			init = true;
 		}
 		else
-			printf("[INFO] Not DX11 (likely DX12)\n");
+			printf("[Warning] Failed to acquire device\n");
 
 		if (GVars.PlayerController && GVars.PlayerController->PlayerState)
 		{
 			APlayerState* PlayerState = GVars.PlayerController->PlayerState;
 			if (PlayerName.empty())
 				PlayerName = PlayerState->GetPlayerName().ToString();
-
-			if (PlayerName == "PeachMarrow12" || PlayerName == "DiaperBlastrPC")
-				CVars.SecretFeatures = true;
 		}
 	}
 
 	if (!Engine::oPresent)
+	{
+		printf("oPresent is dead.\n");
 		return 0;
+	}
 
 	if (!ImGui::GetCurrentContext())
 	{
@@ -204,7 +314,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 				if (GVars.PlayerController)
 				{
-					APlayerState* PlayerState = GVars.PlayerController->PlayerState;
 					ImGui::Text("Thank you for using my cheat %s!", PlayerName.c_str());
 				}
 				else
@@ -218,7 +327,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 			if (ImGui::BeginTabItem("Player"))
 			{
 				if (ImGui::Checkbox("GodMode", &CVars.GodMode))
-					Cheats::ToggleGodMode();
+					CVars.QueuedAction = EQueuedAction::ToggleGodMode;
 				HostOnlyTooltip();
 
 				ImGui::Checkbox("Aimbot", &CVars.Aimbot);
@@ -229,7 +338,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 				ImGui::Checkbox("ESP", &CVars.ESP);
 
-				ImGui::SliderFloat("Player Speed", &CVars.Speed, 1, 30, "%.1f");
+				ImGui::SliderFloat("Player Speed", &CVars.Speed, 1.0f, 30.0f, "%.1f");
 				ImGui::SameLine();
 				ImGui::Checkbox("Enable Speed", &CVars.SpeedEnabled);
 
@@ -239,7 +348,9 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 				}
 
 				if (ImGui::Button("Give all Achievements"))
-					Cheats::GiveAchievements();
+					CVars.QueuedAction = EQueuedAction::GiveAchievements;
+
+				ImGui::Checkbox("Instant MultiTool", &CVars.InstantMultiTool);
 
 				ImGui::EndTabItem();
 			}
@@ -247,33 +358,35 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 			if (ImGui::BeginTabItem("Weapon"))
 			{
 				if (ImGui::Checkbox("Infinite Ammo", &CVars.InfAmmo))
-					Cheats::ToggleInfAmmo();
+					CVars.QueuedAction = EQueuedAction::ToggleInfAmmo;
 				HostOnlyTooltip();
 
+				ImGui::InputInt("Multi Fire", &CVars.MultiFire, 0, 50);
+
 				if (ImGui::Button("Remove Recoil"))
-					Cheats::RemoveRecoil();
+					CVars.QueuedAction = EQueuedAction::RemoveRecoil;
 
 				ImGui::Checkbox("Anti Sway", &CVars.AntiSway);
 
 				if (ImGui::Button("Remove Spread"))
-					Cheats::RemoveSpread();
+					CVars.QueuedAction = EQueuedAction::RemoveSpread;
 
 				if (ImGui::Button("Add Auto Fire"))
-					Cheats::AddAutoFire();
+					CVars.QueuedAction = EQueuedAction::AddAutoFire;
 
 				if (ImGui::Button("Add Penetration"))
-					Cheats::PenetrateWalls();
+					CVars.QueuedAction = EQueuedAction::AddPenetration;
 
 				if (ImGui::Button("Insta Kill"))
-					Cheats::InstaKill();
+					CVars.QueuedAction = EQueuedAction::InstaKill;
 
 				if (ImGui::Button("Increase Fire Rate"))
-					Cheats::SetFireRate(0.01f);
+					CVars.QueuedAction = EQueuedAction::SetFireRate;
 				
 				ImGui::Checkbox("Shoot From Reticle", &CVars.ShootFromReticle);
 
 				if (ImGui::Button("Add Magazine"))
-					Cheats::AddMag();
+					CVars.QueuedAction = EQueuedAction::AddMagazine;
 
 				ImGui::Checkbox("TriggerBot", &CVars.TriggerBot);
 
@@ -283,7 +396,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 			if (ImGui::BeginTabItem("World"))
 			{
 				if (ImGui::Button("Kill All Suspects"))
-					Cheats::KillAll(ETeam::TEAM_SUSPECT);
+					CVars.QueuedAction = EQueuedAction::KillAllSuspects;
 
 				ImGui::SameLine();
 
@@ -377,6 +490,11 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 					ImGui::SliderFloat("Smoothing Vector", &AimbotSettings.SmoothingVector, 1.0f, 20.0f, "%.2f");
 
+					ImGui::Checkbox("Prediction", &AimbotSettings.Prediction);
+					ImGui::SliderFloat("Prediction Strength", &AimbotSettings.PredictionMultiplier, 0.0f, 2.0f, "%.2f");
+
+					ImGui::Checkbox("Target Lock", &AimbotSettings.TargetLock);
+
 					ImGui::Checkbox("Draw Arrow", &AimbotSettings.DrawArrow);
 
 					ImGui::Checkbox("Draw FOV", &AimbotSettings.DrawFOV);
@@ -460,7 +578,7 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 					AddDefaultTooltip("The Objectives don't show the actual location");
 					ImGui::TreePop();
 				}
-
+		
 				if (ImGui::TreeNode("Silent Aim Settings"))
 				{
 					ImGui::Checkbox("Target Civilians", &SilentAimSettings.TargetCivilians);
@@ -507,6 +625,20 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 
 				if (ImGui::TreeNode("Misc Settings"))
 				{
+					static int MenuButtonCurrentIndex = KeyNames[MiscSettings.MenuButton].second;
+
+					if (ImGui::Combo("Menu Toggle Key", &MenuButtonCurrentIndex, KeyGetter, (void*)KeyNames, IM_ARRAYSIZE(KeyNames)))
+					{
+						MiscSettings.MenuButton = KeyNames[MenuButtonCurrentIndex].second;
+					}
+
+					static int UninjectButtonCurrentIndex = KeyNames[MiscSettings.UninjectButton].second;
+
+					if (ImGui::Combo("Uninject Key", &UninjectButtonCurrentIndex, KeyGetter, (void*)KeyNames, IM_ARRAYSIZE(KeyNames)))
+					{
+						MiscSettings.UninjectButton = KeyNames[UninjectButtonCurrentIndex].second;
+					}
+
 					ImGui::InputFloat("Bullet Time Speed", &CVars.BulletTimeSpeed);
 
 					ImGui::SeparatorText("Reticle Settings");
@@ -645,11 +777,6 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 	if (CVars.ListPlayers)
 		Cheats::ListPlayers();
 
-	if (CVars.BulletTime)
-		GVars.World->K2_GetWorldSettings()->TimeDilation = CVars.BulletTimeSpeed; // Slow-mo
-	else
-		GVars.World->K2_GetWorldSettings()->TimeDilation = 1.0f; // Normal
-
 	if (CVars.ESP)
 		Cheats::RenderESP();
 
@@ -684,20 +811,11 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 		}
 	}
 
-	if (CVars.AntiSway)
-		Cheats::AntiSway();
-
 	if (CVars.Reticle)
 		Cheats::DrawReticle();
 
 	if (CVars.Aimbot)
 		Cheats::Aimbot();
-
-	if (CVars.TriggerBot)
-		Cheats::TriggerBot();
-
-	if (CVars.SpeedEnabled)
-		Cheats::SetPlayerSpeed();
 
 	if (Engine::pRenderTargetView) {
 		Engine::pContext->OMSetRenderTargets(1, &Engine::pRenderTargetView, nullptr);
@@ -726,24 +844,22 @@ HRESULT __stdcall Engine::hkPresent(IDXGISwapChain* SwapChain, UINT SyncInterval
 		CVars.ESP = !CVars.ESP;
 	}
 
-	g_PresentCount.fetch_sub(1);
-
 	return Engine::oPresent ? Engine::oPresent(SwapChain, SyncInterval, Flags) : S_OK;
 }
 
-DWORD MainThread(HMODULE hModule)
+static DWORD MainThread(HMODULE hModule)
 {
 	AllocConsole();
 	FILE* Dummy;
 	freopen_s(&Dummy, "CONOUT$", "w", stdout);
 
-	std::cout << "Cheat Injecting...\n";
+	printf("Cheat Injecting...\n");
 
 	g_hModule.store(hModule);
 
 	int Attempts = 0;
 
-	while (!UEngine::GetEngine() && Attempts < 50)
+	while (!UEngine::GetEngine() && Attempts < 100)
 	{
 		Attempts++;
 		printf("Waiting for game to load...\n");
@@ -760,7 +876,7 @@ DWORD MainThread(HMODULE hModule)
 
 	Sleep(1000); // Wait a second to ensure everything is loaded	
 
-	if (!Engine::HookPresent())
+	if (Engine::HookPresent() != kiero::Status::Success)
 	{
 		printf("[ERROR] Failed to initialize engine hooks.\n");
 		Cleaning.store(true);
@@ -769,9 +885,7 @@ DWORD MainThread(HMODULE hModule)
 	else
 		printf("Engine hooks initialized successfully.\n");
 
-	Sleep(1000); // Wait a second to ensure everything is loaded	
-
-	std::cout << "Cheat Injected\n";
+	printf("Cheat Injected\n");
 
 	LoadSettings();
 
@@ -779,7 +893,7 @@ DWORD MainThread(HMODULE hModule)
 
 	while (!Cleaning.load())
 		Sleep(100);
-	
+
 	Cleanup(hModule);
 
 	return 0;
@@ -802,9 +916,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID lpReserved) {
 
 void SaveSettings()
 {
-	//if (!Settings.ShouldSave)
-		//return;
-
+	return;
 	// Save MiscSettings (binary)
 	std::ofstream MiscSettingsfile("MiscSettings.bin", std::ios::binary);
 	if (MiscSettingsfile.is_open())
@@ -958,7 +1070,7 @@ void LoadSettings()
 		return;
 	}
 
-	size_t len;
+	size_t len = 0;
 	TextVarsinfile.read(reinterpret_cast<char*>(&len), sizeof(len));
 	TextVars.AimbotBone.resize(len);
 	TextVarsinfile.read(TextVars.AimbotBone.data(), len);
@@ -999,17 +1111,7 @@ void Cleanup(HMODULE hModule)
 	Cleaning.store(true);
 	std::cout << "Cleaning up...\n";
 
-	SaveSettings();
-
-	CVars.Aimbot = false;
-	CVars.ESP = false;
-	CVars.GodMode = false;
-	CVars.InfAmmo = false;
-	CVars.SpeedEnabled = false;
-	CVars.Speed = 1;
-	Cheats::ToggleGodMode();
-	Cheats::ToggleInfAmmo();
-	Cheats::SetPlayerSpeed();
+	GVars.Cleanup();
 
 	if (UEngine::GetEngine())
 	{
@@ -1018,11 +1120,15 @@ void Cleanup(HMODULE hModule)
 		MH_RemoveHook(objvTable[Offsets::ProcessEventIdx]);
 	}
 
-	MH_DisableHook(Engine::PresentAddr);
-	MH_RemoveHook(Engine::PresentAddr);
+	while (g_PresentCount.load() != 0)
+		_mm_pause();
 
-	while (g_PresentCount.load() > 0)
-		Sleep(1);  // wait until all Present calls finish
+	kiero::shutdown();
+
+	MH_DisableHook(MH_ALL_HOOKS);
+	MH_RemoveHook(Engine::oPresent); // BTW MH_ALL_HOOKS doesn't work on removing hooks.
+	MH_RemoveHook(Engine::oResizeBuffers);
+	MH_Uninitialize();
 
 	if (ImGui::GetCurrentContext())
 	{
@@ -1038,36 +1144,37 @@ void Cleanup(HMODULE hModule)
 		oWndProc = nullptr;
 	}
 
-	MH_Uninitialize();
-
 	if (Engine::pContext) {
 		Engine::pContext->ClearState();
 		Engine::pContext->Flush();
 	}
 
-	// Clean up DirectX resources
-	if (Engine::pRenderTargetView) {
-		printf("Releasing render target view...\n");
+	Engine::pContext->OMSetRenderTargets(0, nullptr, nullptr);
+	Engine::pContext->ClearState();
+	Engine::pContext->Flush();
+
+	if (Engine::pRenderTargetView) 
+	{
 		Engine::pRenderTargetView->Release();
 		Engine::pRenderTargetView = nullptr;
 	}
-	if (Engine::pSwapChain) {
-		printf("Releasing swap chain...\n");
-		Engine::pSwapChain->Release();
-		Engine::pSwapChain = nullptr;
-	}
-	if (Engine::pContext) {
-		printf("Releasing device context...\n");
+
+	Engine::pSwapChain = nullptr;
+
+	if (Engine::pContext) 
+	{
 		Engine::pContext->Release();
 		Engine::pContext = nullptr;
 	}
-	if (Engine::pDevice) {
-		printf("Releasing device...\n");
+
+	if (Engine::pDevice) 
+	{
 		Engine::pDevice->Release();
 		Engine::pDevice = nullptr;
 	}
 
 	std::cout << "Cleanup complete. Unloading DLL...\n";
+	std::flush(std::cout);
 
 	// Clean up console
 	FreeConsole();

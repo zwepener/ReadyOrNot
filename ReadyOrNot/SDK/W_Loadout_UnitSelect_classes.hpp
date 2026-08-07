@@ -13,8 +13,8 @@
 #include "ReadyOrNot_structs.hpp"
 #include "CommonInput_structs.hpp"
 #include "Engine_structs.hpp"
-#include "ST_EquippingUnit_structs.hpp"
 #include "UMG_classes.hpp"
+#include "ST_EquippingUnit_structs.hpp"
 
 
 namespace SDK
